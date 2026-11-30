@@ -34,7 +34,7 @@ public class ClientRepository : IClientRepository
 
     public async Task<List<Client>> GetAllAsync()
     {
-        return await _context.Clients.ToListAsync();
+        return await _context.Clients.Where(c => c.IsActive).ToListAsync();
     }
 
     public async Task<Client?> GetClientByIdAsync(Guid clientId)
