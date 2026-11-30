@@ -30,7 +30,9 @@ The app reads `DATABASE_URL` before the legacy `ConnectionStrings:DefaultConnect
 
 `npm run check:database` uses the same launcher and configuration as the app, resolves `ApplicationDbContext` through DI, opens the connection, and executes read-only `SELECT 1`. It exits unsuccessfully if the connection fails. The command does not create tables or apply migrations. Successful connection verification does not establish that the domain schema has been migrated.
 
-For production, inject `DATABASE_URL` through your hosting platform's secret store. The `DATABASE_URL_UNPOOLED` value is reserved for future explicitly approved migration/admin work; it is not used for web traffic. No migrations run automatically or as part of Neon setup. Review and test migrations on an isolated branch before changing production.
+Run `npm run db:update` to apply pending EF Core migrations using the same env-file loader. It uses `DATABASE_URL_UNPOOLED` for the same database (or `DATABASE_URL` if already direct), without changing the application's pooled connection or env files. Restore the repository's EF tool with `dotnet tool restore` if needed.
+
+For production, inject `DATABASE_URL` through your hosting platform's secret store. The `DATABASE_URL_UNPOOLED` value is used for migrations, not web traffic. No migrations run automatically or as part of Neon setup. Review and test migrations on an isolated branch before changing production.
 
 ## Development with Hot Reload
 

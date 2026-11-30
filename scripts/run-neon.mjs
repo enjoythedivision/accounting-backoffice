@@ -19,18 +19,45 @@ if (!process.env.DATABASE_URL?.trim()) {
   process.exit(1);
 }
 
-const child = spawn("dotnet", [
+const updateDatabase = process.argv[2] === "--db-update";
+const childEnv = {
+  ...process.env,
+  ASPNETCORE_ENVIRONMENT: process.env.ASPNETCORE_ENVIRONMENT || process.env.DOTNET_ENVIRONMENT || "Development",
+  ASPNETCORE_URLS: process.env.ASPNETCORE_URLS || "http://localhost:5080",
+};
+
+if (updateDatabase) {
+  // Use the same database through its direct endpoint for EF's migration lock.
+  let appUrl, directUrl;
+  try {
+    appUrl = new URL(process.env.DATABASE_URL);
+    directUrl = new URL(process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL);
+  } catch {
+    console.error("Migration database URLs must be valid PostgreSQL URLs.");
+    process.exit(1);
+  }
+  if (directUrl.hostname.includes("-pooler.")
+      || directUrl.hostname !== appUrl.hostname.replace("-pooler.", ".")
+      || directUrl.port !== appUrl.port || directUrl.pathname !== appUrl.pathname) {
+    console.error("Migrations require a direct DATABASE_URL_UNPOOLED for the same application database.");
+    process.exit(1);
+  }
+  childEnv.DATABASE_URL = directUrl.href;
+}
+
+const dotnetArgs = updateDatabase ? [
+  "ef", "database", "update", "--project", "Accounting.BackOffice.csproj",
+  "--configuration", "Release", "--", "--environment", "Development",
+] : [
   "run", "--project", "Accounting.BackOffice.csproj",
   "--configuration", "Release", "--no-launch-profile",
   "--", ...process.argv.slice(2),
-], {
+];
+
+const child = spawn("dotnet", dotnetArgs, {
   cwd: root,
   stdio: "inherit",
-  env: {
-    ...process.env,
-    ASPNETCORE_ENVIRONMENT: process.env.ASPNETCORE_ENVIRONMENT || process.env.DOTNET_ENVIRONMENT || "Development",
-    ASPNETCORE_URLS: process.env.ASPNETCORE_URLS || "http://localhost:5080",
-  },
+  env: childEnv,
 });
 
 for (const signal of ["SIGINT", "SIGTERM"]) {
