@@ -2,6 +2,7 @@ using Accounting.BackOffice.Data;
 using Microsoft.EntityFrameworkCore;
 using Accounting.BackOffice.Repositories;
 using Npgsql;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,6 +39,10 @@ builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<IClientRepository, ClientRepository>();
+
+builder.Services.AddIdentity<IdentityUser, IdentityRole>()
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddDefaultTokenProviders();
 
 var app = builder.Build();
 
