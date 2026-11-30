@@ -1,9 +1,11 @@
 using Accounting.BackOffice.Models;
 using Accounting.BackOffice.Repositories;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Accounting.BackOffice.Controllers
 {
+    [Authorize]
     public class ClientsController : Controller
     {
         private readonly IClientRepository _clientRepository;
@@ -27,6 +29,7 @@ namespace Accounting.BackOffice.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Client client)
         {
             if (ModelState.IsValid)

@@ -40,6 +40,12 @@ Stop any running app instance with Ctrl+C, then run `npm run dev` (or `dotnet wa
 
 Save changes to Razor views, CSS, or supported C# code to apply them while the app runs. The watcher also supports browser refresh. If an edit requires a restart, follow the terminal prompt; use Ctrl+R in the watcher terminal to force a restart.
 
+## Employee authentication
+
+Sign in at `/Identity/Account/Login`. Successful sign-in opens `Clients/Index`; use the navigation's logout button to end the session. Client actions require authentication, and forms use antiforgery protection. The Identity pages use the existing shared layout and stylesheet.
+
+Public registration is disabled: GET and POST to `/Identity/Account/Register` return 404. No accounts are seeded or created automatically. The four employee accounts can be created manually later through `UserManager<IdentityUser>`, using each email address as both `UserName` and `Email`. All authenticated employees have equal client access; no roles or email-confirmation service are required.
+
 ## Optional local PostgreSQL prerequisites
 
 - A stable .NET 10 SDK compatible with `global.json` (verified with 10.0.103).

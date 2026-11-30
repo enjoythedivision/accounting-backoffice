@@ -1,0 +1,17 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Σύνδεση";
+}
+
+<h1>Σύνδεση</h1>
+
+<form id="account" method="post">
+    <div asp-validation-summary="All"></div>
+    <input asp-for="Input.Email" placeholder="Email" autocomplete="username" />
+    <input asp-for="Input.Password" placeholder="Κωδικός" autocomplete="current-password" />
+    <label asp-for="Input.RememberMe">
+        <input asp-for="Input.RememberMe" /> Remember me?
+    </label>
+    <button type="submit">Σύνδεση</button>
+</form>

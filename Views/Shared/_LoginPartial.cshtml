@@ -1,0 +1,11 @@
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <a asp-area="" asp-controller="Clients" asp-action="Index">Clients</a>
+    <form asp-area="Identity" asp-page="/Account/Logout" method="post">
+        <button type="submit">Αποσύνδεση</button>
+    </form>
+}
+else
+{
+    <a asp-area="Identity" asp-page="/Account/Login">Σύνδεση</a>
+}
