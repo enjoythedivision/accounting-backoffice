@@ -22,7 +22,7 @@ Complete CLI authentication in the browser on this Mac when prompted. A global `
 
 `deploy` pulls `DATABASE_URL` (pooled), `DATABASE_URL_UNPOOLED` (direct), and branch metadata into `.env.local`, or `.env` if that file exists. These files contain credentials and are ignored by Git. Do not print or commit their contents. After a pull, restrict access with `chmod 600 .env.local` (or `.env`).
 
-Run `dotnet run` to build and start the application at `http://localhost:5000`. In Development, the app reads `DATABASE_URL` from `.env`, or `.env.local` if `.env` does not exist. An explicitly configured `DATABASE_URL` takes priority. This works without Node or the npm launcher. Stop an existing app instance with Ctrl+C before starting another on the same port.
+Run `dotnet run` to build and start the application at `http://localhost:5080`. The development profiles use ports 5080 (HTTP) and 7080 (HTTPS) to avoid macOS AirPlay Receiver on ports 5000 and 7000. In Development, the app reads `DATABASE_URL` from `.env`, or `.env.local` if `.env` does not exist. An explicitly configured `DATABASE_URL` takes priority. This works without Node or the npm launcher. Stop an existing app instance with Ctrl+C before starting another on the same port.
 
 `npm run build` runs the Release .NET build. `npm start` remains an alternative launcher that loads the CLI-selected env file using Node's built-in env-file support and builds the Release application. Existing process environment variables take priority over the file. Change its URL with `ASPNETCORE_URLS` if needed. Production .NET hosting needs only the injected environment variables and the .NET runtime; local env files are not loaded in Production.
 
@@ -31,6 +31,12 @@ The app reads `DATABASE_URL` before the legacy `ConnectionStrings:DefaultConnect
 `npm run check:database` uses the same launcher and configuration as the app, resolves `ApplicationDbContext` through DI, opens the connection, and executes read-only `SELECT 1`. It exits unsuccessfully if the connection fails. The command does not create tables or apply migrations. Successful connection verification does not establish that the domain schema has been migrated.
 
 For production, inject `DATABASE_URL` through your hosting platform's secret store. The `DATABASE_URL_UNPOOLED` value is reserved for future explicitly approved migration/admin work; it is not used for web traffic. No migrations run automatically or as part of Neon setup. Review and test migrations on an isolated branch before changing production.
+
+## Development with Hot Reload
+
+Stop any running app instance with Ctrl+C, then run `npm run dev` (or `dotnet watch --project Accounting.BackOffice.csproj run --launch-profile http`). Open `http://localhost:5080` in your browser. This uses the Debug configuration and the existing Development env-file loading.
+
+Save changes to Razor views, CSS, or supported C# code to apply them while the app runs. The watcher also supports browser refresh. If an edit requires a restart, follow the terminal prompt; use Ctrl+R in the watcher terminal to force a restart.
 
 ## Optional local PostgreSQL prerequisites
 
@@ -94,7 +100,7 @@ dotnet ef migrations list --configuration Release -- --environment Development
 dotnet ef database update --configuration Release -- --environment Development
 
 dotnet run --configuration Release -- --check-database # Test the configured DbContext
-dotnet run --configuration Release                    # Start MVC at http://localhost:5000
+dotnet run --configuration Release                    # Start MVC at http://localhost:5080
 ```
 
 The migration history evolves the schema to `Clients`, `MonthlyPayments`, `ClientNotes`, and EF's migration history table. `database update` applies migrations not already recorded in that database. Review new migrations before applying them; do not delete migrations or drop databases to fix a schema mismatch. Application startup never applies migrations.

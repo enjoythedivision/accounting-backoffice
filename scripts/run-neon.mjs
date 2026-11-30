@@ -29,7 +29,7 @@ const child = spawn("dotnet", [
   env: {
     ...process.env,
     ASPNETCORE_ENVIRONMENT: process.env.ASPNETCORE_ENVIRONMENT || process.env.DOTNET_ENVIRONMENT || "Development",
-    ASPNETCORE_URLS: process.env.ASPNETCORE_URLS || "http://localhost:5000",
+    ASPNETCORE_URLS: process.env.ASPNETCORE_URLS || "http://localhost:5080",
   },
 });
 

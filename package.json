@@ -2,6 +2,7 @@
   "name": "accounting-backoffice",
   "private": true,
   "scripts": {
+    "dev": "dotnet watch --project Accounting.BackOffice.csproj run --launch-profile http",
     "build": "dotnet build Accounting.BackOffice.slnx --configuration Release",
     "start": "node scripts/run-neon.mjs",
     "check:database": "node scripts/run-neon.mjs --check-database"

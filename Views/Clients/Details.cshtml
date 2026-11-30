@@ -4,3 +4,10 @@
 <p>@Model.Email</p>
 <p>@Model.Phone</p>
 <p>@Model.MonthlyFee.ToString("C")</p>
+
+<a asp-action="Edit" asp-route-id="@Model.Id">
+    Επεξεργασία
+</a>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit">Αρχειοθέτηση πελάτη</button>
+</form>
