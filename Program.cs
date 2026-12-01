@@ -1,6 +1,7 @@
 using Accounting.BackOffice.Data;
 using Microsoft.EntityFrameworkCore;
 using Accounting.BackOffice.Repositories;
+using Accounting.BackOffice.Services;
 using Npgsql;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
@@ -46,6 +47,7 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddScoped<IClientRepository, ClientRepository>();
 builder.Services.AddScoped<IMonthlyPaymentRepository, MonthlyPaymentRepository>();
+builder.Services.AddScoped<PaymentService>();
 
 builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
     options.User.RequireUniqueEmail = true)

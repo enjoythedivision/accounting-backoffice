@@ -11,6 +11,13 @@ public class MonthlyPaymentRepository : IMonthlyPaymentRepository
     {
         _context = context;
     }
+
+    public async Task AddMonthlyPaymentAsync(MonthlyPayment payment)
+    {
+        _context.MonthlyPayments.Add(payment);
+        await _context.SaveChangesAsync();
+    }
+
     public async Task<List<MonthlyPayment>> GetByClientAndYearAsync(Guid clientId, int year)
     {
         var result = await _context.MonthlyPayments.Where(p => p.ClientId == clientId && p.Year == year).ToListAsync();
