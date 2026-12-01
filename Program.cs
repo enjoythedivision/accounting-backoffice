@@ -45,6 +45,7 @@ builder.Services.AddAuthorization(options =>
         .Build());
 
 builder.Services.AddScoped<IClientRepository, ClientRepository>();
+builder.Services.AddScoped<IMonthlyPaymentRepository, MonthlyPaymentRepository>();
 
 builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
     options.User.RequireUniqueEmail = true)
