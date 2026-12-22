@@ -1,106 +1,80 @@
+using Accounting.BackOffice.Contracts.Clients;
 using Accounting.BackOffice.Models;
 using Accounting.BackOffice.Repositories;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
-namespace Accounting.BackOffice.Controllers
+namespace Accounting.BackOffice.Controllers;
+
+[Authorize]
+[ApiController]
+[Route("api/clients")]
+public sealed class ClientsController : ControllerBase
 {
-    [Authorize]
-    public class ClientsController : Controller
+    private readonly IClientRepository _clientRepository;
+
+    public ClientsController(IClientRepository clientRepository)
     {
-        private readonly IClientRepository _clientRepository;
-
-        public ClientsController(IClientRepository clientRepository)
-        {
-            _clientRepository = clientRepository;
-        }
-
-        // GET: ClientsController
-        public async Task<ActionResult> Index()
-        {
-            var clients = await _clientRepository.GetAllAsync();
-            return View(clients);
-        }
-
-        [HttpGet]
-        public IActionResult Create()
-        {
-            return View();
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Client client)
-        {
-            if (ModelState.IsValid)
-            {
-                await _clientRepository.AddAsync(client);
-                return RedirectToAction("Index");
-            }
-
-            return View(client);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(Guid id)
-        {
-            var client = await _clientRepository.GetClientByIdAsync(id);
-
-            if (client == null)
-            {
-                return NotFound();
-            }
-
-            await _clientRepository.DeleteAsync(client);
-
-            return RedirectToAction("Index");
-        }
-
-        public async Task<IActionResult> Details(Guid id)
-        {
-            var client = await _clientRepository.GetClientByIdAsync(id);
-            if (client is null)
-            {
-                return NotFound();
-            }
-
-            return View(client);
-
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> Edit(Guid id)
-        {
-            var clientToEdit = await _clientRepository.GetClientByIdAsync(id);
-            if (clientToEdit is null)
-            {
-                return NotFound();
-            }
-
-            return View(clientToEdit);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(
-            [Bind("Id,FullName,Phone,Email,MonthlyFee")] Client client)
-        {
-            if (!ModelState.IsValid)
-            {
-                return View(client);
-            }
-
-            var clientToEdit = await _clientRepository.GetClientByIdAsync(client.Id);
-
-            if (clientToEdit is null)
-            {
-                return NotFound();
-            }
-
-            await _clientRepository.UpdateAsync(client);
-
-            return RedirectToAction("Index");
-        }
+        _clientRepository = clientRepository;
     }
+
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyList<ClientResponse>>> GetAll(CancellationToken cancellationToken)
+    {
+        var clients = await _clientRepository.GetAllAsync(cancellationToken);
+        return Ok(clients.Select(ToResponse).ToList());
+    }
+
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<ClientResponse>> GetById(Guid id, CancellationToken cancellationToken)
+    {
+        var client = await _clientRepository.GetClientByIdAsync(id, cancellationToken);
+        return client is null ? NotFound() : Ok(ToResponse(client));
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<ClientResponse>> Create(
+        ClientRequest request,
+        CancellationToken cancellationToken)
+    {
+        var client = new Client
+        {
+            FullName = request.FullName,
+            Phone = request.Phone,
+            Email = request.Email,
+            MonthlyFee = request.MonthlyFee,
+        };
+
+        await _clientRepository.AddAsync(client, cancellationToken);
+        return CreatedAtAction(nameof(GetById), new { id = client.Id }, ToResponse(client));
+    }
+
+    [HttpPut("{id:guid}")]
+    public async Task<IActionResult> Update(
+        Guid id,
+        ClientRequest request,
+        CancellationToken cancellationToken)
+    {
+        var client = new Client
+        {
+            Id = id,
+            FullName = request.FullName,
+            Phone = request.Phone,
+            Email = request.Email,
+            MonthlyFee = request.MonthlyFee,
+        };
+
+        var updated = await _clientRepository.UpdateAsync(client, cancellationToken);
+        return updated ? NoContent() : NotFound();
+    }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Archive(Guid id, CancellationToken cancellationToken)
+    {
+        var archived = await _clientRepository.DeleteAsync(id, cancellationToken);
+        return archived ? NoContent() : NotFound();
+    }
+
+    private static ClientResponse ToResponse(Client client) =>
+        new(client.Id, client.FullName, client.Phone, client.Email, client.MonthlyFee, client.IsActive);
 }

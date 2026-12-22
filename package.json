@@ -2,9 +2,11 @@
   "name": "accounting-backoffice",
   "private": true,
   "scripts": {
-    "dev": "dotnet watch --project Accounting.BackOffice.csproj run --launch-profile http",
-    "build": "dotnet build Accounting.BackOffice.slnx --configuration Release",
+    "dev": "dotnet watch --project backend/Accounting.BackOffice.Api/Accounting.BackOffice.Api.csproj run --launch-profile http",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build && dotnet build Accounting.BackOffice.slnx --configuration Release",
     "start": "node scripts/run-neon.mjs",
+    "create:employee": "node scripts/run-neon.mjs --create-employee",
     "db:update": "node scripts/run-neon.mjs --db-update",
     "check:database": "node scripts/run-neon.mjs --check-database"
   },

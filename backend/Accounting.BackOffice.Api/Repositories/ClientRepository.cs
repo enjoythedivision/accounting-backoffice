@@ -13,46 +13,56 @@ public class ClientRepository : IClientRepository
         _context = context;
     }
 
-    public async Task AddAsync(Client client)
+    public async Task AddAsync(Client client, CancellationToken cancellationToken = default)
     {
         _context.Clients.Add(client);
-        await _context.SaveChangesAsync();
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeleteAsync(Client client)
+    public async Task<bool> DeleteAsync(Guid clientId, CancellationToken cancellationToken = default)
     {
-        var existingClient = await GetClientByIdAsync(client.Id);
+        var existingClient = await _context.Clients
+            .FirstOrDefaultAsync(c => c.Id == clientId, cancellationToken);
 
         if (existingClient == null)
         {
-            return;
+            return false;
         }
 
         existingClient.IsActive = false;
-        await _context.SaveChangesAsync();
+        await _context.SaveChangesAsync(cancellationToken);
+        return true;
     }
 
-    public async Task<List<Client>> GetAllAsync()
+    public async Task<List<Client>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        return await _context.Clients.Where(c => c.IsActive).ToListAsync();
+        return await _context.Clients
+            .Where(c => c.IsActive)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<Client?> GetClientByIdAsync(Guid clientId)
+    public async Task<Client?> GetClientByIdAsync(Guid clientId, CancellationToken cancellationToken = default)
     {
-        return await _context.Clients.FirstOrDefaultAsync(c => c.Id == clientId);
+        return await _context.Clients
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == clientId, cancellationToken);
     }
 
-    public async Task UpdateAsync(Client client)
+    public async Task<bool> UpdateAsync(Client client, CancellationToken cancellationToken = default)
     {
-        var clientToUpdate = await _context.Clients.FirstOrDefaultAsync(c => c.Id == client.Id);
+        var clientToUpdate = await _context.Clients
+            .FirstOrDefaultAsync(c => c.Id == client.Id, cancellationToken);
         if (clientToUpdate == null)
         {
-            return;
+            return false;
         }
+
         clientToUpdate.FullName = client.FullName;
         clientToUpdate.Phone = client.Phone;
         clientToUpdate.Email = client.Email;
         clientToUpdate.MonthlyFee = client.MonthlyFee;
-        await _context.SaveChangesAsync();
+        await _context.SaveChangesAsync(cancellationToken);
+        return true;
     }
 }

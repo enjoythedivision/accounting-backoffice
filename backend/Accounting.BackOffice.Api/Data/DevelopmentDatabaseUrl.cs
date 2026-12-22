@@ -4,9 +4,17 @@ internal static class DevelopmentDatabaseUrl
 {
     public static string? Read(string contentRoot)
     {
-        // Match the Neon launcher's file selection; only read the database setting.
-        var path = new[] { ".env", ".env.local" }
-            .Select(name => Path.Combine(contentRoot, name))
+        var directories = new List<DirectoryInfo>();
+        for (DirectoryInfo? directory = new(contentRoot);
+             directory is not null && directories.Count < 4;
+             directory = directory.Parent)
+        {
+            directories.Add(directory);
+        }
+
+        var path = directories
+            .SelectMany(directory => new[] { ".env", ".env.local" }
+                .Select(name => Path.Combine(directory.FullName, name)))
             .FirstOrDefault(File.Exists);
         if (path is null)
         {

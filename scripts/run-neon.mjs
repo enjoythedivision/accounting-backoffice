@@ -46,10 +46,10 @@ if (updateDatabase) {
 }
 
 const dotnetArgs = updateDatabase ? [
-  "ef", "database", "update", "--project", "Accounting.BackOffice.csproj",
+  "ef", "database", "update", "--project", "backend/Accounting.BackOffice.Api/Accounting.BackOffice.Api.csproj",
   "--configuration", "Release", "--", "--environment", "Development",
 ] : [
-  "run", "--project", "Accounting.BackOffice.csproj",
+  "run", "--project", "backend/Accounting.BackOffice.Api/Accounting.BackOffice.Api.csproj",
   "--configuration", "Release", "--no-launch-profile",
   "--", ...process.argv.slice(2),
 ];

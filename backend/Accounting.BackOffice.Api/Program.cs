@@ -1,10 +1,13 @@
 using Accounting.BackOffice.Data;
-using Microsoft.EntityFrameworkCore;
+using Accounting.BackOffice.Filters;
 using Accounting.BackOffice.Repositories;
 using Accounting.BackOffice.Services;
-using Npgsql;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,7 +28,6 @@ if (string.IsNullOrWhiteSpace(connectionString))
         "DATABASE_URL or ConnectionStrings:DefaultConnection is required. Configure Neon environment variables or development User Secrets.");
 }
 
-// Validate syntax without including configuration values in the exception.
 try
 {
     _ = new NpgsqlConnectionStringBuilder(connectionString);
@@ -36,10 +38,11 @@ catch (ArgumentException)
 }
 
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString));
-
-// Add services to the container.
-builder.Services.AddControllersWithViews();
-builder.Services.AddRazorPages();
+builder.Services.AddControllers(options =>
+    options.Filters.AddService<AntiforgeryValidationFilter>());
+builder.Services.AddScoped<AntiforgeryValidationFilter>();
+builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
+builder.Services.AddProblemDetails();
 builder.Services.AddAuthorization(options =>
     options.FallbackPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
@@ -49,20 +52,68 @@ builder.Services.AddScoped<IClientRepository, ClientRepository>();
 builder.Services.AddScoped<IMonthlyPaymentRepository, MonthlyPaymentRepository>();
 builder.Services.AddScoped<PaymentService>();
 
-builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
-    options.User.RequireUniqueEmail = true)
-    .AddEntityFrameworkStores<ApplicationDbContext>()
-    .AddDefaultTokenProviders();
+builder.Services.AddIdentityApiEndpoints<IdentityUser>(options =>
+{
+    options.User.RequireUniqueEmail = true;
+    options.Lockout.AllowedForNewUsers = true;
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+})
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
-    options.LoginPath = "/Identity/Account/Login";
-    options.AccessDeniedPath = "/Identity/Account/Login";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+        ? CookieSecurePolicy.SameAsRequest
+        : CookieSecurePolicy.Always;
+    options.SlidingExpiration = true;
 });
 
 var app = builder.Build();
 
-// Explicit, read-only connectivity check; never creates schema or applies migrations.
+if (args.Contains("--create-employee", StringComparer.Ordinal))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+
+    Console.Write("Employee email: ");
+    var email = Console.ReadLine()?.Trim();
+    if (string.IsNullOrWhiteSpace(email))
+    {
+        throw new InvalidOperationException("An employee email is required.");
+    }
+
+    Console.Write("Password: ");
+    var password = ReadPassword();
+    Console.WriteLine();
+
+    var result = await userManager.CreateAsync(new IdentityUser
+    {
+        UserName = email,
+        Email = email,
+    }, password);
+
+    if (!result.Succeeded)
+    {
+        foreach (var error in result.Errors)
+        {
+            Console.Error.WriteLine(error.Description);
+        }
+
+        Environment.ExitCode = 1;
+    }
+    else
+    {
+        Console.WriteLine("Employee account created.");
+    }
+
+    await app.DisposeAsync();
+    return;
+}
+
 if (args.Contains("--check-database", StringComparer.Ordinal))
 {
     await using var scope = app.Services.CreateAsyncScope();
@@ -73,33 +124,54 @@ if (args.Contains("--check-database", StringComparer.Ordinal))
         await dbContext.Database.ExecuteSqlRawAsync("SELECT 1");
         Console.WriteLine("PostgreSQL SELECT 1 succeeded through ApplicationDbContext.");
     }
-    Console.WriteLine(canConnect ? "PostgreSQL connection succeeded." : "PostgreSQL connection failed. Check database availability and configuration.");
+    Console.WriteLine(canConnect
+        ? "PostgreSQL connection succeeded."
+        : "PostgreSQL connection failed. Check database availability and configuration.");
     Environment.ExitCode = canConnect ? 0 : 1;
     await app.DisposeAsync();
     return;
 }
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    app.UseExceptionHandler();
     app.UseHsts();
+    app.UseHttpsRedirection();
 }
-
-app.UseHttpsRedirection();
-app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapControllers();
 app.MapStaticAssets().AllowAnonymous();
-app.MapRazorPages();
-
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
-
+app.MapFallbackToFile("index.html").AllowAnonymous();
 
 app.Run();
+
+static string ReadPassword()
+{
+    var password = new StringBuilder();
+    while (true)
+    {
+        var key = Console.ReadKey(intercept: true);
+        if (key.Key == ConsoleKey.Enter)
+        {
+            return password.ToString();
+        }
+
+        if (key.Key == ConsoleKey.Backspace)
+        {
+            if (password.Length > 0)
+            {
+                password.Length--;
+            }
+
+            continue;
+        }
+
+        if (!char.IsControl(key.KeyChar))
+        {
+            password.Append(key.KeyChar);
+        }
+    }
+}
