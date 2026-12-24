@@ -1,3 +1,4 @@
+using Accounting.BackOffice.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Accounting.BackOffice.Api.Controllers;
@@ -6,9 +7,17 @@ namespace Accounting.BackOffice.Api.Controllers;
 [Route("api/clients")]
 public class ClientsController : ControllerBase
 {
-    [HttpGet]
-    public IActionResult GetClients()
+    private readonly IClientService _clientService;
+
+    public ClientsController(IClientService clientService)
     {
-        return Ok("Success");
+        _clientService = clientService;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetClients()
+    {
+        var clients = await _clientService.GetAllAsync();
+        return Ok(clients);
     }
 }

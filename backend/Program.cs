@@ -1,9 +1,13 @@
 using Accounting.BackOffice.Api.Data;
+using Accounting.BackOffice.Api.Repositories;
+using Accounting.BackOffice.Api.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddScoped<IClientRepository, ClientRepository>();
+builder.Services.AddScoped<IClientService, ClientService>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(
