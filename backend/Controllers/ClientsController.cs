@@ -1,5 +1,5 @@
 using Accounting.BackOffice.Api.Services;
-using Accounting.BackOffice.Api.Requests;
+using Accounting.BackOffice.Api.DTOs;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Accounting.BackOffice.Api.Controllers;

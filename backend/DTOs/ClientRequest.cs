@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Accounting.BackOffice.Api.Requests;
+namespace Accounting.BackOffice.Api.DTOs;
 
 public class ClientRequest
 {
@@ -13,6 +13,6 @@ public class ClientRequest
     [EmailAddress, StringLength(254)]
     public string? Email { get; set; }
 
-    [Range(typeof(decimal), "0.01", "9999")]
+    [Range(0.01, 9999)]
     public decimal MonthlyFee { get; set; }
 }

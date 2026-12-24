@@ -1,6 +1,6 @@
 using Accounting.BackOffice.Api.Models;
 using Accounting.BackOffice.Api.Repositories;
-using Accounting.BackOffice.Api.Requests;
+using Accounting.BackOffice.Api.DTOs;
 
 namespace Accounting.BackOffice.Api.Services;
 
