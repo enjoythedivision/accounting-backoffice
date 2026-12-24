@@ -8,6 +8,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddScoped<IClientRepository, ClientRepository>();
 builder.Services.AddScoped<IClientService, ClientService>();
+builder.Services.AddScoped<IMonthlyPaymentRepository, MonthlyPaymentRepository>();
+builder.Services.AddScoped<IMonthlyPaymentService, MonthlyPaymentService>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(
