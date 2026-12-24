@@ -1,35 +1,20 @@
-# .NET build and publish output
-**/bin/
-**/obj/
-artifacts/
-TestResults/
-
-# IDE and local settings
-.vs/
-.vscode/
-.idea/
-*.user
-*.suo
-*.sln.docstates
-*.sln.iml
-*.DotSettings.user
-*.local
-
-# Logs and operating system files
-logs/
-*.log
-.DS_Store
-Thumbs.db
-
-# Local configuration and secrets
+# Local secrets
 .env
 .env.*
 !.env.example
-appsettings.Local.json
-appsettings.*.Local.json
-secrets.json
-*.pfx
-*.p12
-.neon
+
+# Frontend dependencies and builds
 node_modules/
-/backend/Accounting.BackOffice.Api/wwwroot/
+dist/
+*.local
+
+# .NET build outputs
+[Bb]in/
+[Oo]bj/
+
+# Editor and OS files
+.vs/
+.vscode/
+.idea/
+.DS_Store
+*.user
