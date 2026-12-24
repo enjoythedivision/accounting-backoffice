@@ -1,4 +1,5 @@
-using Accounting.BackOffice.Contracts.Auth;
+using Accounting.BackOffice.Requests;
+using Accounting.BackOffice.Responses;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;

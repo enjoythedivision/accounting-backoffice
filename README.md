@@ -10,6 +10,40 @@ An employee-facing client and monthly-fee back office. The solution is split int
 
 The frontend development server proxies `/api` requests to the API. A frontend production build is emitted into the API's ignored `wwwroot/` directory, so the API can serve the UI and API on the same origin.
 
+## Finding your way around
+
+Start with `frontend/src/App.jsx`. It checks whether you are signed in, then shows the login page or the client workspace.
+
+| Frontend file or folder | What belongs here |
+| --- | --- |
+| `main.jsx` | Starts React and renders `App`. |
+| `App.jsx` | Current session, sign-in/sign-out, and choosing the page. |
+| `pages/LoginPage.jsx` | Login screen, form submission, and login errors. |
+| `pages/ClientsPage.jsx` | Loading, adding, and archiving clients; assembling the client screen. |
+| `components/Header.jsx` | App name, employee email, and sign-out button. |
+| `components/ClientForm.jsx` | Add-client fields and submitting state. |
+| `components/ClientTable.jsx` | Client rows, fee formatting, and archive buttons. |
+| `api.js` | HTTP calls to the backend, cookies, and CSRF tokens. |
+| `utils/errors.js` | Converts caught errors into display text. |
+| `App.css`, `index.css` | Screen styles and base styles. |
+
+A **page** assembles a screen and loads the data it needs. A **component** renders one part of that screen and receives data and callbacks through props. For example, `ClientsPage` gives `ClientTable` the client list and a function to call when Archive is clicked.
+
+| Backend folder | What belongs here |
+| --- | --- |
+| `Controllers` | API endpoints: receive a request, call the relevant code, and send a response. |
+| `Requests` | Fields React sends to the API, including input validation rules. |
+| `Responses` | Fields the API sends back to React. |
+| `Models` | Database entities, such as a client or monthly payment. |
+| `Repositories` | Database queries and saving changes. |
+| `Services` | Business rules, such as creating monthly payments. |
+| `Data` | Database configuration and migrations (database schema history). |
+| `Filters` | Checks shared by API endpoints, such as validating CSRF tokens. |
+
+`Requests` and `Responses` were previously grouped under `Contracts`. A contract just means the agreed shape of data exchanged by the frontend and backend. For example, `LoginRequest` describes the email and password sent to sign in. These classes are separate from database models so input validation and returned fields can be controlled independently of the stored data.
+
+To follow adding a client, read `ClientForm.jsx` → `ClientsPage.jsx` → `api.js` → `ClientsController.cs` → `ClientRepository.cs`. `ClientRequest` defines the incoming fields; `ClientResponse` defines the result returned to React.
+
 ## Requirements
 
 - .NET 10 SDK compatible with `global.json`.
@@ -78,6 +112,14 @@ For a local database configured with User Secrets, run the command through the D
 dotnet run --project backend/Accounting.BackOffice.Api/Accounting.BackOffice.Api.csproj \
   --launch-profile http -- --create-employee
 ```
+
+To reset an existing employee's password, run the administrator command:
+
+```sh
+npm run reset:employee-password
+```
+
+Enter the employee email, then enter and confirm the new password. Password entry is hidden. A successful reset also clears failed login attempts and any account lockout. The new password must meet the configured Identity password requirements. For a database configured with User Secrets, use the Development launch profile command above with `--reset-employee-password` instead of `--create-employee`.
 
 ## Build and run
 

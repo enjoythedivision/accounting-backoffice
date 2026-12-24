@@ -1,4 +1,4 @@
-namespace Accounting.BackOffice.Contracts.Clients;
+namespace Accounting.BackOffice.Responses;
 
 public sealed record ClientResponse(
     Guid Id,

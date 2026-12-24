@@ -1,3 +1,3 @@
-namespace Accounting.BackOffice.Contracts.Auth;
+namespace Accounting.BackOffice.Responses;
 
 public sealed record CsrfTokenResponse(string Token);

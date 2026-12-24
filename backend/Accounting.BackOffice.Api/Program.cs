@@ -74,7 +74,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 var app = builder.Build();
 
-if (args.Contains("--create-employee", StringComparer.Ordinal))
+var resetEmployeePassword = args.Contains("--reset-employee-password", StringComparer.Ordinal);
+if (args.Contains("--create-employee", StringComparer.Ordinal) || resetEmployeePassword)
 {
     await using var scope = app.Services.CreateAsyncScope();
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
@@ -86,15 +87,51 @@ if (args.Contains("--create-employee", StringComparer.Ordinal))
         throw new InvalidOperationException("An employee email is required.");
     }
 
-    Console.Write("Password: ");
+    IdentityUser? employee = null;
+    if (resetEmployeePassword)
+    {
+        employee = await userManager.FindByEmailAsync(email);
+        if (employee is null)
+        {
+            Console.Error.WriteLine("No employee account exists for that email.");
+            Environment.ExitCode = 1;
+            await app.DisposeAsync();
+            return;
+        }
+    }
+
+    Console.Write(resetEmployeePassword ? "New password: " : "Password: ");
     var password = ReadPassword();
     Console.WriteLine();
 
-    var result = await userManager.CreateAsync(new IdentityUser
+    IdentityResult result;
+    if (resetEmployeePassword)
     {
-        UserName = email,
-        Email = email,
-    }, password);
+        Console.Write("Confirm new password: ");
+        var confirmation = ReadPassword();
+        Console.WriteLine();
+        if (password != confirmation)
+        {
+            Console.Error.WriteLine("Passwords do not match. No changes were made.");
+            Environment.ExitCode = 1;
+            await app.DisposeAsync();
+            return;
+        }
+
+        var token = await userManager.GeneratePasswordResetTokenAsync(employee!);
+        // ResetPasswordAsync persists these changes only after validating the token and password.
+        employee!.AccessFailedCount = 0;
+        employee.LockoutEnd = null;
+        result = await userManager.ResetPasswordAsync(employee, token, password);
+    }
+    else
+    {
+        result = await userManager.CreateAsync(new IdentityUser
+        {
+            UserName = email,
+            Email = email,
+        }, password);
+    }
 
     if (!result.Succeeded)
     {
@@ -107,7 +144,9 @@ if (args.Contains("--create-employee", StringComparer.Ordinal))
     }
     else
     {
-        Console.WriteLine("Employee account created.");
+        Console.WriteLine(resetEmployeePassword
+            ? "Employee password reset. Account lockout and failed attempts cleared."
+            : "Employee account created.");
     }
 
     await app.DisposeAsync();

@@ -1,4 +1,5 @@
-using Accounting.BackOffice.Contracts.Clients;
+using Accounting.BackOffice.Requests;
+using Accounting.BackOffice.Responses;
 using Accounting.BackOffice.Models;
 using Accounting.BackOffice.Repositories;
 using Microsoft.AspNetCore.Authorization;
