@@ -30,5 +30,11 @@ public class AppDbContext : DbContext
                 "CK_MonthlyPayment_Amount",
                 "[Amount] BETWEEN 1 AND 999"
             ));
+
+        modelBuilder.Entity<MonthlyPayment>()
+            .ToTable(t => t.HasCheckConstraint(
+                "CK_MonthlyPayment_Month",
+                "[Month] BETWEEN 1 AND 12"
+            ));
     }
 }

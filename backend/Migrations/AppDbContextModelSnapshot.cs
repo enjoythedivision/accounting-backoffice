@@ -84,6 +84,8 @@ namespace Accounting.BackOffice.Api.Migrations
                     b.ToTable("MonthlyPayments", t =>
                         {
                             t.HasCheckConstraint("CK_MonthlyPayment_Amount", "[Amount] BETWEEN 1 AND 999");
+
+                            t.HasCheckConstraint("CK_MonthlyPayment_Month", "[Month] BETWEEN 1 AND 12");
                         });
                 });
 
