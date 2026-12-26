@@ -18,5 +18,17 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<MonthlyPayment>()
             .HasIndex(p => new {p.ClientId, p.Year, p.Month})
             .IsUnique();
+
+        modelBuilder.Entity<Client>()
+            .ToTable(t => t.HasCheckConstraint(
+                "CK_Client_MonthlyFee",
+                "[MonthlyFee] BETWEEN 1 AND 999"
+            ));
+
+        modelBuilder.Entity<MonthlyPayment>()
+            .ToTable(t => t.HasCheckConstraint(
+                "CK_MonthlyPayment_Amount",
+                "[Amount] BETWEEN 1 AND 999"
+            ));
     }
 }
