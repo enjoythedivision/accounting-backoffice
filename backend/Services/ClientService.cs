@@ -3,6 +3,7 @@ using Mapster;
 using Accounting.BackOffice.Api.DTOs;
 using Accounting.BackOffice.Api.Repositories;
 using Accounting.BackOffice.Api.Models;
+using System.Security.Cryptography.X509Certificates;
 
 namespace Accounting.BackOffice.Api.Services;
 
@@ -37,6 +38,15 @@ public class ClientService : IClientService
         var clientToUpdate = await _clientRepository.GetByIdAsync(id);
         if (clientToUpdate is null) return false;
         clientDto.Adapt(clientToUpdate);
+        await _clientRepository.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> ArchiveAsync(Guid id)
+    {
+        var clientToDelete = await _clientRepository.GetByIdAsync(id);
+        if (clientToDelete is null) return false;
+        clientToDelete.IsActive = !clientToDelete.IsActive;
         await _clientRepository.SaveChangesAsync();
         return true;
     }

@@ -1,6 +1,5 @@
 using Accounting.BackOffice.Api.DTOs;
 using Accounting.BackOffice.Api.Services;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Accounting.BackOffice.Api.Controllers
@@ -41,6 +40,13 @@ namespace Accounting.BackOffice.Api.Controllers
         {
             var updatedClient = await _clientService.UpdateAsync(id, clientDto);
             return updatedClient ? NoContent() : NotFound();
+        }
+
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> ArchiveClient(Guid id)
+        {
+            var archivedClient = await _clientService.ArchiveAsync(id);
+            return archivedClient ? NoContent() : NotFound();
         }
     }
 }
