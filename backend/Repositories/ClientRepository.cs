@@ -25,4 +25,15 @@ public class ClientRepository : IClientRepository
         await _context.SaveChangesAsync();
         return client;
     }
+
+    public async Task<Client?> GetByIdAsync(Guid id)
+    {
+        return await _context.Clients.FindAsync(id);
+    }
+
+    public async Task SaveChangesAsync()
+    {
+        await _context.SaveChangesAsync();
+    }
+
 }

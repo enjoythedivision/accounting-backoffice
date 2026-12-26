@@ -25,4 +25,13 @@ public class ClientService : IClientService
         await _clientRepository.CreateAsync(client);
         return client.Adapt<ClientListDto>();
     }
+
+    public async Task<bool> UpdateAsync(Guid id, UpdateClientDto clientDto)
+    {
+        var clientToUpdate = await _clientRepository.GetByIdAsync(id);
+        if (clientToUpdate is null) return false;
+        clientDto.Adapt(clientToUpdate);
+        await _clientRepository.SaveChangesAsync();
+        return true;
+    }
 }
