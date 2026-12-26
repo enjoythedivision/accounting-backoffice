@@ -22,6 +22,13 @@ namespace Accounting.BackOffice.Api.Controllers
             return Ok(clients);
         }
 
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetClientById(Guid id)
+        {
+            var client = await _clientService.GetByIdAsync(id);
+            return client is null ? NotFound() : Ok(client);
+        }
+
         [HttpPost]
         public async Task<IActionResult> CreateClient(CreateClientDto clientDto)
         {

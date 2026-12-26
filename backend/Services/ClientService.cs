@@ -19,6 +19,12 @@ public class ClientService : IClientService
         return clients.Adapt<List<ClientListDto>>();
     }
 
+    public async Task<ClientListDto?> GetByIdAsync(Guid id)
+    {
+        var client = await _clientRepository.GetByIdAsync(id);
+        return client?.Adapt<ClientListDto>();
+    }
+
     public async Task<ClientListDto> CreateAsync(CreateClientDto clientDto)
     {
         var client = clientDto.Adapt<Client>();
