@@ -28,5 +28,12 @@ namespace Accounting.BackOffice.Api.Controllers
             var createdClient = await _clientService.CreateAsync(clientDto);
             return Created($"/api/clients/{createdClient.Id}", createdClient);
         }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateClient(Guid id, UpdateClientDto clientDto)
+        {
+            var updatedClient = await _clientService.UpdateAsync(id, clientDto);
+            return updatedClient ? NoContent() : NotFound();
+        }
     }
 }
