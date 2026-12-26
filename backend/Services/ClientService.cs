@@ -1,6 +1,8 @@
 using System;
+using Mapster;
 using Accounting.BackOffice.Api.DTOs;
 using Accounting.BackOffice.Api.Repositories;
+using Accounting.BackOffice.Api.Models;
 
 namespace Accounting.BackOffice.Api.Services;
 
@@ -14,5 +16,6 @@ public class ClientService : IClientService
     public async Task<List<ClientListDto>> GetAllAsync(bool isActive)
     {
         var clients = await _clientRepository.GetAllAsync(isActive);
+        return clients.Adapt<List<ClientListDto>>();
     }
 }
