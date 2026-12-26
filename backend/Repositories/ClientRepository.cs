@@ -13,8 +13,8 @@ public class ClientRepository : IClientRepository
         _context = context;
     }
 
-    public async Task<List<Client>> GetAllAsync()
+    public async Task<List<Client>> GetAllAsync(bool isActive)
     {
-        return await _context.Clients.AsNoTracking().ToListAsync();
+        return await _context.Clients.Where(c => c.IsActive == isActive).AsNoTracking().ToListAsync();
     }
 }

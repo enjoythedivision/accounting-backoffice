@@ -5,5 +5,5 @@ namespace Accounting.BackOffice.Api.Repositories;
 
 public interface IClientRepository
 {
-    public Task<List<Client>> GetAllAsync();
+    public Task<List<Client>> GetAllAsync(bool isActive);
 }
