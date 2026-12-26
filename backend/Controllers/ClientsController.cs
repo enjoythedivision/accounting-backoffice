@@ -1,3 +1,4 @@
+using Accounting.BackOffice.Api.DTOs;
 using Accounting.BackOffice.Api.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +20,13 @@ namespace Accounting.BackOffice.Api.Controllers
         {
             var clients = await _clientService.GetAllAsync(isActive);
             return Ok(clients);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateClient(CreateClientDto clientDto)
+        {
+            var createdClient = await _clientService.CreateAsync(clientDto);
+            return Created($"/api/clients/{createdClient.Id}", createdClient);
         }
     }
 }

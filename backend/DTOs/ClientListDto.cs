@@ -1,5 +1,3 @@
-using System;
-
 namespace Accounting.BackOffice.Api.DTOs;
 
 public class ClientListDto
