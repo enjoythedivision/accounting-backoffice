@@ -6,6 +6,8 @@ public class Client
     public string FullName { get; set; } = string.Empty;
     public string? Phone { get; set; }
     public string? Email { get; set; }
-    public decimal MonthlyFee { get; set; }
-    public bool IsActive { get; set; }
+    public int MonthlyFee { get; set; }
+    public DateOnly BillingStartDate { get; set; }
+    public List<MonthlyPayment> MonthlyPayments { get; set; } = new List<MonthlyPayment>();
+    public bool IsActive { get; set; } = true;
 }
