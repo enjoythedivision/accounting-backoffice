@@ -2,6 +2,7 @@ using Accounting.BackOffice.Api.DTOs;
 using Accounting.BackOffice.Api.Models;
 using Accounting.BackOffice.Api.Repositories;
 using Mapster;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Accounting.BackOffice.Api.Services;
 
@@ -9,9 +10,14 @@ public class MonthlyPaymentService : IMonthlyPaymentService
 {
     private readonly IMonthlyPaymentRepository _paymentRepository;
     readonly int firstBillingYear = 2027;
-    public MonthlyPaymentService(IMonthlyPaymentRepository paymentRepository)
+    private readonly IClientRepository _clientRepository;
+
+    public MonthlyPaymentService(
+        IMonthlyPaymentRepository paymentRepository,
+        IClientRepository clientRepository)
     {
         _paymentRepository = paymentRepository;
+        _clientRepository = clientRepository;
     }
     public async Task<List<MonthlyPaymentDto>> GetMonthlyPaymentsAsync(Guid clientId, int year)
     {
@@ -45,5 +51,22 @@ public class MonthlyPaymentService : IMonthlyPaymentService
             });
         }
         return payments;
+    }
+
+    public async Task EnsureYearAsync(int year)
+    {
+        var yearExists = await _paymentRepository.BillingYearExistsAsync(year);
+        if (yearExists) return;
+
+        var clients = await _clientRepository.GetAllAsync(true);
+
+        List<MonthlyPayment> payments = new();
+
+        foreach (var client in clients)
+        {
+            payments.AddRange(GenerateMonthlyPayments(client, year));
+        }
+
+        _paymentRepository.AddRange(payments);
     }
 }
