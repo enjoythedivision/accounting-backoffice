@@ -10,6 +10,7 @@ public class AppDbContext : DbContext
 
     public DbSet<Client> Clients { get; set; }
     public DbSet<MonthlyPayment> MonthlyPayments { get; set; }
+    public DbSet<BillingYear> BillingYears { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
