@@ -17,8 +17,12 @@ public class MonthlyPaymentService : IMonthlyPaymentService
         return payments.Adapt<List<MonthlyPaymentDto>>();
     }
 
-    public Task<bool> TogglePaymentAsync(Guid paymentId)
+    public async Task<bool> TogglePaymentAsync(Guid paymentId)
     {
-        throw new NotImplementedException();
+        var payment = await _paymentRepository.GetByIdAsync(paymentId);
+        if (payment is null) return false;
+        payment.PaidAt = payment.PaidAt is null ? DateTime.UtcNow : null;
+        await _paymentRepository.SaveChangesAsync();
+        return true;
     }
 }

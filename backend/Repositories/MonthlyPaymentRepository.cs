@@ -12,6 +12,12 @@ public class MonthlyPaymentRepository : IMonthlyPaymentRepository
     {
         _context = context;
     }
+
+    public async Task<MonthlyPayment?> GetByIdAsync(Guid paymentId)
+    {
+        return await _context.MonthlyPayments.FindAsync(paymentId);
+    }
+
     public async Task<List<MonthlyPayment>> GetMonthlyPaymentsAsync(Guid clientId, int year)
     {
         return await _context.MonthlyPayments.Where(p => p.ClientId == clientId && p.Year == year)
