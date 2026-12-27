@@ -26,6 +26,11 @@ public class MonthlyPaymentRepository : IMonthlyPaymentRepository
             .ToListAsync();
     }
 
+    public void AddRange(List<MonthlyPayment> payments)
+    {
+        _context.MonthlyPayments.AddRange(payments);
+    }
+
     public async Task SaveChangesAsync()
     {
         await _context.SaveChangesAsync();
