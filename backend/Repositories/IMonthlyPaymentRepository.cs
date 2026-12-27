@@ -9,4 +9,5 @@ public interface IMonthlyPaymentRepository
     public Task<MonthlyPayment?> GetByIdAsync(Guid paymentId);
     public Task SaveChangesAsync();
     public void AddRange(List<MonthlyPayment> payments);
+    public Task<bool> BillingYearExistsAsync(int year);
 }

@@ -35,4 +35,9 @@ public class MonthlyPaymentRepository : IMonthlyPaymentRepository
     {
         await _context.SaveChangesAsync();
     }
+
+    public async Task<bool> BillingYearExistsAsync(int year)
+    {
+        return await _context.BillingYears.AnyAsync(y => y.Year == year);
+    }
 }
