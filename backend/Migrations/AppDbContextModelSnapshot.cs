@@ -22,6 +22,19 @@ namespace Accounting.BackOffice.Api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Accounting.BackOffice.Api.Models.BillingYear", b =>
+                {
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Year");
+
+                    b.ToTable("BillingYears");
+                });
+
             modelBuilder.Entity("Accounting.BackOffice.Api.Models.Client", b =>
                 {
                     b.Property<Guid>("Id")

@@ -17,7 +17,7 @@ public class AppDbContext : DbContext
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<MonthlyPayment>()
-            .HasIndex(p => new {p.ClientId, p.Year, p.Month})
+            .HasIndex(p => new { p.ClientId, p.Year, p.Month })
             .IsUnique();
 
         modelBuilder.Entity<Client>()
@@ -40,5 +40,9 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<BillingYear>()
             .HasKey(y => y.Year);
+
+        modelBuilder.Entity<BillingYear>()
+            .Property(y => y.Year)
+            .ValueGeneratedNever();
     }
 }
