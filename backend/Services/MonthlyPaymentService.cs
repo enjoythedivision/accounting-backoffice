@@ -1,4 +1,5 @@
 using Accounting.BackOffice.Api.DTOs;
+using Accounting.BackOffice.Api.Models;
 using Accounting.BackOffice.Api.Repositories;
 using Mapster;
 
@@ -7,6 +8,7 @@ namespace Accounting.BackOffice.Api.Services;
 public class MonthlyPaymentService : IMonthlyPaymentService
 {
     private readonly IMonthlyPaymentRepository _paymentRepository;
+    readonly int firstBillingYear = 2027;
     public MonthlyPaymentService(IMonthlyPaymentRepository paymentRepository)
     {
         _paymentRepository = paymentRepository;
@@ -24,5 +26,24 @@ public class MonthlyPaymentService : IMonthlyPaymentService
         payment.PaidAt = payment.PaidAt is null ? DateTime.UtcNow : null;
         await _paymentRepository.SaveChangesAsync();
         return true;
+    }
+
+    private List<MonthlyPayment> GenerateMonthlyPayments(Client client, int year)
+    {
+        List<MonthlyPayment> payments = new();
+        if (!client.IsActive || year < client.BillingStartDate.Year || year < firstBillingYear) return payments;
+        int startMonth = year == client.BillingStartDate.Year ? client.BillingStartDate.Month : 1;
+        for (int month = startMonth; month <= 12; month++)
+        {
+            payments.Add(new MonthlyPayment
+            {
+                ClientId = client.Id,
+                Year = year,
+                Month = month,
+                Amount = client.MonthlyFee,
+                PaidAt = null
+            });
+        }
+        return payments;
     }
 }

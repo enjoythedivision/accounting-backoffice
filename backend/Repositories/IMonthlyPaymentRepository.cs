@@ -8,5 +8,5 @@ public interface IMonthlyPaymentRepository
     public Task<List<MonthlyPayment>> GetMonthlyPaymentsAsync(Guid clientId, int year);
     public Task<MonthlyPayment?> GetByIdAsync(Guid paymentId);
     public Task SaveChangesAsync();
-
+    
 }
