@@ -37,5 +37,8 @@ public class AppDbContext : DbContext
                 "CK_MonthlyPayment_Month",
                 "[Month] BETWEEN 1 AND 12"
             ));
+
+        modelBuilder.Entity<BillingYear>()
+            .HasKey(y => y.Year);
     }
 }
