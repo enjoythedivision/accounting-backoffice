@@ -10,6 +10,8 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
 builder.Services.AddScoped<IClientRepository, ClientRepository>();
 builder.Services.AddScoped<IClientService, ClientService>();
+builder.Services.AddScoped<IMonthlyPaymentRepository, MonthlyPaymentRepository>();
+builder.Services.AddScoped<IMonthlyPaymentService, MonthlyPaymentService>();
 
 var app = builder.Build();
 
