@@ -10,4 +10,5 @@ public interface IMonthlyPaymentRepository
     public Task SaveChangesAsync();
     public void AddRange(List<MonthlyPayment> payments);
     public Task<bool> BillingYearExistsAsync(int year);
+    public void AddBillingYear(BillingYear billingYear);
 }

@@ -40,4 +40,9 @@ public class MonthlyPaymentRepository : IMonthlyPaymentRepository
     {
         return await _context.BillingYears.AnyAsync(y => y.Year == year);
     }
+
+    public void AddBillingYear(BillingYear billingYear)
+    {
+        _context.BillingYears.Add(billingYear);
+    }
 }
