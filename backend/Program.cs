@@ -1,4 +1,6 @@
 using Accounting.BackOffice.Api.Data;
+using System.Security.Cryptography.X509Certificates;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Accounting.BackOffice.Api.Repositories;
 using Accounting.BackOffice.Api.Services;
@@ -21,7 +23,22 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.SameSite = SameSiteMode.Strict;
 });
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
+
+// Keep the certificate separate from the encrypted keys stored in Azure SQL.
+if (builder.Configuration["CONTAINER_APP_NAME"] is not null)
+{
+    var secret = builder.Configuration["DataProtectionCertificate"]
+        ?? throw new InvalidOperationException("Missing Data Protection certificate.");
+    var certificate = X509CertificateLoader.LoadPkcs12(
+        Convert.FromBase64String(secret), null, X509KeyStorageFlags.EphemeralKeySet);
+
+    builder.Services.AddDataProtection()
+        .SetApplicationName("PromousasAccounting")
+        .PersistKeysToDbContext<AppDbContext>()
+        .ProtectKeysWithCertificate(certificate);
+}
 builder.Services.AddIdentity<IdentityUser, IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
@@ -55,6 +72,12 @@ using (var scope = app.Services.CreateScope())
     var paymentService = scope.ServiceProvider.GetRequiredService<IMonthlyPaymentService>();
     await paymentService.EnsureYearAsync(currentYear);
 }
+
+app.Use(async (context, next) =>
+{
+    context.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
+    await next();
+});
 
 app.UseStaticFiles();
 
