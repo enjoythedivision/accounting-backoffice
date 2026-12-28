@@ -56,8 +56,13 @@ using (var scope = app.Services.CreateScope())
     await paymentService.EnsureYearAsync(currentYear);
 }
 
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
+
+app.MapFallbackToFile("index.html").AllowAnonymous();
 
 app.Run();
