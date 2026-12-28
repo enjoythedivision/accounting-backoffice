@@ -56,42 +56,44 @@ export default function Clients({ archived = false }) {
           </Link>
         )}
       </div>
-      <div className="search">
-        <input
-          type="search"
-          aria-label="Αναζήτηση πελάτη"
-          placeholder="Όνομα, τηλέφωνο ή email"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        {clients && (
-          <span aria-live="polite">
-            {search ? results.length + " από " : ""}
-            {clients.length} {clients.length === 1 ? "πελάτης" : "πελάτες"}
-          </span>
-        )}
-      </div>
-      {error && <p role="alert">{error}</p>}
-      {!clients && !error && <p>Φόρτωση πελατών…</p>}
-      {results?.length === 0 && <p className="empty">{emptyMessage()}</p>}
-      {results?.length > 0 && (
-        <div className="directory">
-          <div className="columns">
-            <span>Ονοματεπώνυμο / Επωνυμία</span>
-            <span>Τηλέφωνο</span>
-            <span>Email</span>
-            <span>Μηνιαία χρέωση</span>
-          </div>
-          {results.map((client) => (
-            <Link key={client.id} className="columns" to={"/clients/" + client.id}>
-              <strong>{client.fullName}</strong>
-              <span>{client.phone || "—"}</span>
-              <span>{client.email || "—"}</span>
-              <strong>{client.monthlyFee} €</strong>
-            </Link>
-          ))}
+      <section className="clients">
+        <div className="search">
+          <input
+            type="search"
+            aria-label="Αναζήτηση πελάτη"
+            placeholder="Όνομα, τηλέφωνο ή email"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          {clients && (
+            <span aria-live="polite">
+              {search ? results.length + " από " : ""}
+              {clients.length} {clients.length === 1 ? "πελάτης" : "πελάτες"}
+            </span>
+          )}
         </div>
-      )}
+        {error && <p role="alert">{error}</p>}
+        {!clients && !error && <p>Φόρτωση πελατών…</p>}
+        {results?.length === 0 && <p className="empty">{emptyMessage()}</p>}
+        {results?.length > 0 && (
+          <div className="directory">
+            <div className="columns">
+              <span>Ονοματεπώνυμο / Επωνυμία</span>
+              <span>Τηλέφωνο</span>
+              <span>Email</span>
+              <span>Μηνιαία χρέωση</span>
+            </div>
+            {results.map((client) => (
+              <Link key={client.id} className="columns" to={"/clients/" + client.id}>
+                <strong>{client.fullName}</strong>
+                <span>{client.phone || "—"}</span>
+                <span>{client.email || "—"}</span>
+                <strong>{client.monthlyFee} €</strong>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
     </>
   );
 }

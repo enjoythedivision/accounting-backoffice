@@ -20,3 +20,4 @@ dist/
 *.user
 
 *.txt
+/backend/migrations.sql
