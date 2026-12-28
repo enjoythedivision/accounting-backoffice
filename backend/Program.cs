@@ -1,4 +1,5 @@
 using Accounting.BackOffice.Api.Data;
+using System.Threading.RateLimiting;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
@@ -62,6 +63,30 @@ builder.Services.AddAuthorization(options =>
         .Build();
 });
 
+static RateLimitPartition<string> LimitByIp(HttpContext context, int limit)
+{
+    var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+    return RateLimitPartition.GetFixedWindowLimiter(ip, _ => new FixedWindowRateLimiterOptions
+    {
+        PermitLimit = limit,
+        Window = TimeSpan.FromMinutes(1)
+    });
+}
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("Login", context => LimitByIp(context, 5));
+    options.AddPolicy("Api", context => LimitByIp(context, 40));
+
+    options.OnRejected = (context, _) =>
+    {
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var delay))
+            context.HttpContext.Response.Headers.RetryAfter = Math.Ceiling(delay.TotalSeconds).ToString();
+        return ValueTask.CompletedTask;
+    };
+});
+
 var app = builder.Build();
 
 var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Athens");
@@ -80,6 +105,8 @@ app.Use(async (context, next) =>
 });
 
 app.UseStaticFiles();
+app.UseRouting();
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

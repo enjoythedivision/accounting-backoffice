@@ -1,11 +1,13 @@
 using Accounting.BackOffice.Api.DTOs;
 using Accounting.BackOffice.Api.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Accounting.BackOffice.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [EnableRateLimiting("Api")]
     public class ClientsController : ControllerBase
     {
         private readonly IClientService _clientService;

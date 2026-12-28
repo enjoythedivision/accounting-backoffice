@@ -18,6 +18,10 @@ async function request(path, method = "GET", data) {
     throw new Error("Η σύνδεση διακόπηκε. Ανανέωσε τη σελίδα για να δεις την τρέχουσα κατάσταση.");
   }
 
+  if (response.status === 429) {
+    const seconds = Number(response.headers.get("Retry-After")) || 60;
+    throw new Error(`Πολλά αιτήματα. Δοκίμασε ξανά σε ${seconds} δευτ.`);
+  }
   if (response.status === 401) {
     if (path === "/auth/me") return null;
     if (path === "/auth/login") throw new Error("Λανθασμένο email ή κωδικός.");
