@@ -15,6 +15,15 @@ builder.Services.AddScoped<IMonthlyPaymentService, MonthlyPaymentService>();
 
 var app = builder.Build();
 
+var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Athens");
+var currentYear = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone).Year;
+
+using (var scope = app.Services.CreateScope())
+{
+    var paymentService = scope.ServiceProvider.GetRequiredService<IMonthlyPaymentService>();
+    await paymentService.EnsureYearAsync(currentYear);
+}
+
 app.MapControllers();
 
 app.Run();
