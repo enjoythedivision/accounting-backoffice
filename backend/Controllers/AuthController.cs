@@ -21,6 +21,7 @@ namespace Accounting.BackOffice.Api.Controllers
         [AllowAnonymous]
         [HttpPost("login")]
         [EnableRateLimiting("Login")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> Login(LoginDto loginDto)
         {
             var user = await _signInManager.UserManager
@@ -29,7 +30,7 @@ namespace Accounting.BackOffice.Api.Controllers
             if (user is null) return Unauthorized();
 
             var result = await _signInManager.PasswordSignInAsync(
-                user, loginDto.Password, false, true);
+                user, loginDto.Password, false, lockoutOnFailure: true);
 
             return result.Succeeded ? Ok() : Unauthorized();
         }
@@ -44,6 +45,7 @@ namespace Accounting.BackOffice.Api.Controllers
 
         [HttpGet("me")]
         [Authorize]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> Me()
         {
             var user = await _signInManager.UserManager.GetUserAsync(User);

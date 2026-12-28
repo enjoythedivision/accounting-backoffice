@@ -218,8 +218,20 @@ article {
   button.text { float: right; color: #933c31; font-size: .9rem; }
   p { white-space: pre-wrap; }
 }
+.audit-button { display: block; margin: 0 auto; font-size: .85rem; }
+.audit-history {
+  margin-top: 22px;
+  border-top: 1px solid $line;
+  padding-top: 18px;
+  .audit-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  h2 { margin-bottom: 12px; }
+  ul { list-style: none; padding: 0; }
+  li { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 12px; padding: 10px 0; border-bottom: 1px solid $line; }
+  time { white-space: nowrap; }
+}
 @media (max-width: 960px) {
   .details { grid-template-columns: 1fr; gap: 38px; }
+  .audit-history li { grid-template-columns: 1fr; gap: 2px; }
   .username { display: none; }
   .bar { justify-content: space-between; }
   div.columns { display: none; }

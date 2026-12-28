@@ -24,13 +24,58 @@ public class MonthlyPaymentService : IMonthlyPaymentService
         return payments.Adapt<List<MonthlyPaymentDto>>();
     }
 
-    public async Task<bool> TogglePaymentAsync(Guid paymentId)
+    public async Task<List<MonthlyPaymentAuditDto>> GetAuditAsync(
+        Guid paymentId,
+        CancellationToken cancellationToken = default)
     {
-        var payment = await _paymentRepository.GetByIdAsync(paymentId);
+        var audit = await _paymentRepository.GetAuditAsync(paymentId, cancellationToken);
+        return audit.Select(entry => new MonthlyPaymentAuditDto(
+            entry.Id,
+            entry.Year,
+            entry.Month,
+            entry.Amount,
+            AsUtc(entry.PreviousPaidAt),
+            AsUtc(entry.NewPaidAt),
+            entry.ActorEmail,
+            AsUtc(entry.ChangedAtUtc))).ToList();
+    }
+
+    public async Task<bool> TogglePaymentAsync(
+        Guid paymentId,
+        string actorId,
+        string actorEmail,
+        CancellationToken cancellationToken = default)
+    {
+        var payment = await _paymentRepository.GetByIdAsync(paymentId, cancellationToken);
         if (payment is null) return false;
-        payment.PaidAt = payment.PaidAt is null ? DateTime.UtcNow : null;
-        await _paymentRepository.SaveChangesAsync();
+        var previousPaidAt = payment.PaidAt;
+        var changedAt = DateTime.UtcNow;
+        payment.PaidAt = payment.PaidAt is null ? changedAt : null;
+        _paymentRepository.AddAudit(new MonthlyPaymentAudit
+        {
+            PaymentId = payment.Id,
+            ClientId = payment.ClientId,
+            Year = payment.Year,
+            Month = payment.Month,
+            Amount = payment.Amount,
+            PreviousPaidAt = previousPaidAt,
+            NewPaidAt = payment.PaidAt,
+            ActorId = actorId,
+            ActorEmail = actorEmail,
+            ChangedAtUtc = changedAt
+        });
+        await _paymentRepository.SaveChangesAsync(cancellationToken);
         return true;
+    }
+
+    private static DateTimeOffset? AsUtc(DateTime? value)
+    {
+        return value.HasValue ? AsUtc(value.Value) : null;
+    }
+
+    private static DateTimeOffset AsUtc(DateTime value)
+    {
+        return new DateTimeOffset(DateTime.SpecifyKind(value, DateTimeKind.Utc));
     }
 
     public void InitializeBilling(Client client, DateOnly registrationDate)

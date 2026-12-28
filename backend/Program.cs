@@ -8,6 +8,9 @@ using Accounting.BackOffice.Api.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Accounting.BackOffice.Api.Security;
+using Microsoft.Data.SqlClient;
+using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +27,23 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.SameSite = SameSiteMode.Strict;
 });
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException("Missing DefaultConnection.");
+
+if (builder.Environment.IsProduction())
+{
+    var sqlConnection = new SqlConnectionStringBuilder(connectionString);
+    var encryptValue = Convert.ToString(sqlConnection["Encrypt"], CultureInfo.InvariantCulture);
+    var encryptionEnabled = bool.TryParse(encryptValue, out var encryptBoolean)
+        ? encryptBoolean
+        : string.Equals(encryptValue, "Mandatory", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(encryptValue, "Strict", StringComparison.OrdinalIgnoreCase);
+
+    if (!encryptionEnabled || sqlConnection.TrustServerCertificate)
+        throw new InvalidOperationException(
+            "Production SQL connections must encrypt traffic and validate the server certificate.");
+}
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
 
@@ -43,6 +63,19 @@ if (builder.Configuration["CONTAINER_APP_NAME"] is not null)
 builder.Services.AddIdentity<IdentityUser, IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
+builder.Services.Configure<IdentityOptions>(options =>
+{
+    options.Password.RequiredLength = 14;
+    options.Password.RequiredUniqueChars = 4;
+    options.Password.RequireDigit = false;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.AllowedForNewUsers = true;
+    options.User.RequireUniqueEmail = true;
+});
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Cookie.HttpOnly = true;
@@ -88,6 +121,13 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+
+if (args.Length == 1 && args[0] == "provision-user")
+{
+    Environment.ExitCode = await UserProvisioningCommand.RunAsync(app.Services);
+    await app.DisposeAsync();
+    return;
+}
 
 var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Athens");
 var currentYear = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone).Year;

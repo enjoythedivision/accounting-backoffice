@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { getPayments, togglePayment } from "../api";
+import { getPaymentHistory, getPayments, togglePayment } from "../api";
 
 const months = [
   "Ιανουάριος",
@@ -26,6 +26,11 @@ function paymentDate(value) {
   return new Date(utc).toLocaleDateString("el-GR", { timeZone });
 }
 
+function historyDate(value) {
+  const utc = /(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? value : value + "Z";
+  return new Date(utc).toLocaleString("el-GR", { timeZone });
+}
+
 export default function Payments({ client }) {
   const firstYear = Number(client.billingStartDate.slice(0, 4));
   const currentYear = Number(yearFormat.format());
@@ -33,6 +38,10 @@ export default function Payments({ client }) {
   const [payments, setPayments] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [historyId, setHistoryId] = useState(null);
+  const [history, setHistory] = useState(null);
+  const [historyError, setHistoryError] = useState("");
+  const [historyBusy, setHistoryBusy] = useState(false);
 
   useEffect(() => {
     if (year < firstYear) return;
@@ -66,10 +75,33 @@ export default function Payments({ client }) {
     try {
       await togglePayment(paymentId);
       setPayments(await getPayments(client.id, year));
+      if (historyId === paymentId) {
+        setHistory(null);
+        try {
+          setHistory(await getPaymentHistory(paymentId));
+          setHistoryError("");
+        } catch (err) {
+          setHistoryError(err.message);
+        }
+      }
     } catch (err) {
       setError(err.message + " Ανανέωσε την καρτέλα πριν από άλλη αλλαγή.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handleHistory(paymentId) {
+    setHistoryId(paymentId);
+    setHistory(null);
+    setHistoryError("");
+    setHistoryBusy(true);
+    try {
+      setHistory(await getPaymentHistory(paymentId));
+    } catch (err) {
+      setHistoryError(err.message);
+    } finally {
+      setHistoryBusy(false);
     }
   }
 
@@ -127,7 +159,17 @@ export default function Payments({ client }) {
                           />
                         </label>
                       </td>
-                      <td>{paymentDate(payment.paidAt)}</td>
+                      <td>
+                        {paymentDate(payment.paidAt)}
+                        <button
+                          className="text audit-button"
+                          aria-label={`Ιστορικό ${name} ${year}`}
+                          disabled={historyBusy}
+                          onClick={() => handleHistory(payment.id)}
+                        >
+                          Ιστορικό
+                        </button>
+                      </td>
                     </>
                   ) : (
                     <td colSpan="3" className="missing">
@@ -139,6 +181,30 @@ export default function Payments({ client }) {
             })}
           </tbody>
         </table>
+      )}
+      {historyId && (
+        <section className="audit-history" aria-live="polite">
+          <div className="audit-heading">
+            <h2>Ιστορικό αλλαγών πληρωμής</h2>
+            <button className="text" onClick={() => setHistoryId(null)}>Κλείσιμο</button>
+          </div>
+          {historyBusy && <p>Φόρτωση ιστορικού…</p>}
+          {historyError && <p role="alert">{historyError}</p>}
+          {history && history.length === 0 && <p>Δεν υπάρχουν καταγεγραμμένες αλλαγές.</p>}
+          {history && history.length > 0 && (
+            <ul>
+              {history.map((entry) => (
+                <li key={entry.id}>
+                  <span>
+                    {months[entry.month - 1]} {entry.year}: {entry.previousPaidAt ? "Ακύρωση πληρωμής" : "Καταχώριση πληρωμής"} — {entry.amount} €
+                  </span>
+                  <span>{entry.actorEmail}</span>
+                  <time>{historyDate(entry.changedAtUtc)}</time>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       )}
     </section>
   );

@@ -14,6 +14,7 @@ public class AppDbContext : IdentityDbContext<IdentityUser>, IDataProtectionKeyC
     public DbSet<Client> Clients { get; set; }
     public DbSet<Note> Notes { get; set; }
     public DbSet<MonthlyPayment> MonthlyPayments { get; set; }
+    public DbSet<MonthlyPaymentAudit> MonthlyPaymentAudits { get; set; }
     public DbSet<BillingYear> BillingYears { get; set; }
     public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
 
@@ -24,6 +25,19 @@ public class AppDbContext : IdentityDbContext<IdentityUser>, IDataProtectionKeyC
         modelBuilder.Entity<MonthlyPayment>()
             .HasIndex(p => new { p.ClientId, p.Year, p.Month })
             .IsUnique();
+
+        modelBuilder.Entity<MonthlyPaymentAudit>()
+            .HasIndex(a => new { a.PaymentId, a.ChangedAtUtc });
+
+        modelBuilder.Entity<MonthlyPaymentAudit>()
+            .Property(a => a.ActorId)
+            .HasMaxLength(450)
+            .IsRequired();
+
+        modelBuilder.Entity<MonthlyPaymentAudit>()
+            .Property(a => a.ActorEmail)
+            .HasMaxLength(256)
+            .IsRequired();
 
         modelBuilder.Entity<Client>()
             .ToTable(t => t.HasCheckConstraint(

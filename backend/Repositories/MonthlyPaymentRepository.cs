@@ -13,9 +13,21 @@ public class MonthlyPaymentRepository : IMonthlyPaymentRepository
         _context = context;
     }
 
-    public async Task<MonthlyPayment?> GetByIdAsync(Guid paymentId)
+    public async Task<MonthlyPayment?> GetByIdAsync(Guid paymentId, CancellationToken cancellationToken = default)
     {
-        return await _context.MonthlyPayments.FindAsync(paymentId);
+        return await _context.MonthlyPayments.FindAsync(new object?[] { paymentId }, cancellationToken);
+    }
+
+    public async Task<List<MonthlyPaymentAudit>> GetAuditAsync(
+        Guid paymentId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.MonthlyPaymentAudits
+            .AsNoTracking()
+            .Where(a => a.PaymentId == paymentId)
+            .OrderByDescending(a => a.ChangedAtUtc)
+            .ThenByDescending(a => a.Id)
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<List<MonthlyPayment>> GetMonthlyPaymentsAsync(Guid clientId, int year)
@@ -31,9 +43,14 @@ public class MonthlyPaymentRepository : IMonthlyPaymentRepository
         _context.MonthlyPayments.AddRange(payments);
     }
 
-    public async Task SaveChangesAsync()
+    public void AddAudit(MonthlyPaymentAudit audit)
     {
-        await _context.SaveChangesAsync();
+        _context.MonthlyPaymentAudits.Add(audit);
+    }
+
+    public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
     public async Task<bool> BillingYearExistsAsync(int year)

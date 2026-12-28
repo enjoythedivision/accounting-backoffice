@@ -1,0 +1,34 @@
+@baseUrl = https://localhost:7080
+# Set these only to disposable local test-account values; never use production credentials here.
+@email = {{$processEnv EISPRAXIS_TEST_EMAIL}}
+@password = {{$processEnv EISPRAXIS_TEST_PASSWORD}}
+@csrfToken = {{csrf.response.body.token}}
+@paymentId = 00000000-0000-0000-0000-000000000000
+
+### Get an antiforgery token
+# @name csrf
+GET {{baseUrl}}/api/auth/csrf-token
+
+### Sign in with email and password
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrfToken}}
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Confirm the current user
+GET {{baseUrl}}/api/auth/me
+
+### Read payment history; the default ID safely returns an empty list
+GET {{baseUrl}}/api/MonthlyPayment/{{paymentId}}/history
+
+### Toggle a payment; the default ID safely returns 404
+PATCH {{baseUrl}}/api/MonthlyPayment/{{paymentId}}
+X-CSRF-TOKEN: {{csrfToken}}
+
+### Sign out
+POST {{baseUrl}}/api/auth/logout
+X-CSRF-TOKEN: {{csrfToken}}

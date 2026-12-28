@@ -52,3 +52,4 @@ export const deleteNote = (id, noteId) => request(`/clients/${id}/notes/${noteId
 
 export const getPayments = (id, year) => request(`/MonthlyPayment?clientId=${id}&year=${year}`);
 export const togglePayment = (id) => request("/MonthlyPayment/" + id, "PATCH");
+export const getPaymentHistory = (id) => request(`/MonthlyPayment/${id}/history`);
