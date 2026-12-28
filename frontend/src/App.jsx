@@ -47,7 +47,13 @@ export default function App() {
       <header>
         <div className="bar">
           <Link className="brand" to="/">
-            Promousas
+            <img
+              className="brand-logo"
+              src="/logo.png"
+              alt="Promousas Accounting & Consulting"
+              width="274"
+              height="81"
+            />
           </Link>
           <nav>
             <NavLink end to="/">

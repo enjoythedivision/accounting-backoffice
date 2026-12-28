@@ -26,7 +26,15 @@ export default function Login({ setUser }) {
 
   return (
     <main className="login">
-      <div className="brand">Promousas</div>
+      <div className="brand">
+        <img
+          className="brand-logo"
+          src="/logo.png"
+          alt="Promousas Accounting & Consulting"
+          width="274"
+          height="81"
+        />
+      </div>
       <h1>Σύνδεση</h1>
       <form onSubmit={handleSubmit}>
         <label>
