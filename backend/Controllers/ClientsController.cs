@@ -48,5 +48,26 @@ namespace Accounting.BackOffice.Api.Controllers
             var archivedClient = await _clientService.ArchiveAsync(id);
             return archivedClient ? NoContent() : NotFound();
         }
+
+        [HttpGet("{clientId}/notes")]
+        public async Task<IActionResult> GetClientNotes(Guid clientId)
+        {
+            var notes = await _clientService.GetNotesAsync(clientId);
+            return Ok(notes);
+        }
+
+        [HttpPost("{clientId}/notes")]
+        public async Task<IActionResult> AddClientNote(Guid clientId, CreateNoteDto noteDto)
+        {
+            var createdNote = await _clientService.AddNoteAsync(clientId, noteDto);
+            return createdNote is null ? NotFound() : Created($"/api/clients/{clientId}/notes/{createdNote.Id}", createdNote);
+        }
+
+        [HttpDelete("{clientId}/notes/{noteId}")]
+        public async Task<IActionResult> DeleteClientNote(Guid clientId, int noteId)
+        {
+            var deletedNote = await _clientService.DeleteNoteAsync(clientId, noteId);
+            return deletedNote ? NoContent() : NotFound();
+        }
     }
 }

@@ -56,4 +56,31 @@ public class ClientService : IClientService
         await _clientRepository.SaveChangesAsync();
         return true;
     }
+
+    public async Task<List<NoteResponseDto>> GetNotesAsync(Guid clientId)
+    {
+        var notes = await _clientRepository.GetNotesAsync(clientId);
+        return notes.Adapt<List<NoteResponseDto>>();
+    }
+
+    public async Task<NoteResponseDto?> AddNoteAsync(Guid clientId, CreateNoteDto noteDto)
+    {
+        var client = await _clientRepository.GetByIdAsync(clientId);
+        if (client is null) return null;
+
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Athens");
+        var now = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
+        var note = noteDto.Adapt<Note>();
+        note.CreatedAt = DateOnly.FromDateTime(now);
+        note.ClientId = clientId;
+
+        _clientRepository.AddNote(note);
+        await _clientRepository.SaveChangesAsync();
+        return note.Adapt<NoteResponseDto>();
+    }
+
+    public Task<bool> DeleteNoteAsync(Guid clientId, int noteId)
+    {
+        return _clientRepository.DeleteNoteAsync(clientId, noteId);
+    }
 }
