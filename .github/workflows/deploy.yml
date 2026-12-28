@@ -25,7 +25,7 @@ jobs:
       - run: docker build .
 
   publish:
-    if: github.ref == 'refs/heads/main' && github.repository == 'enjoythedivision/eispraxis'
+    if: github.ref == 'refs/heads/main' && github.repository == 'enjoythedivision/accounting-backoffice'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
