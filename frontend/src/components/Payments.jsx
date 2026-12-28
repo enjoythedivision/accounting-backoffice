@@ -16,20 +16,19 @@ const months = [
   "Δεκέμβριος",
 ];
 
-function getCurrentYear() {
-  const today = new Date();
-  const year = today.toLocaleString("el-GR", { year: "numeric", timeZone: "Europe/Athens" });
-  return Number(year);
-}
+const timeZone = "Europe/Athens";
+const yearFormat = new Intl.DateTimeFormat("el-GR", { year: "numeric", timeZone });
 
 function paymentDate(value) {
-  const utc = /Z|[+-]\d\d:\d\d$/.test(value) ? value : value + "Z";
-  return new Date(utc).toLocaleDateString("el-GR", { timeZone: "Europe/Athens" });
+  if (!value) return "—";
+
+  const utc = value.endsWith("Z") ? value : value + "Z";
+  return new Date(utc).toLocaleDateString("el-GR", { timeZone });
 }
 
 export default function Payments({ client }) {
   const firstYear = Number(client.billingStartDate.slice(0, 4));
-  const [currentYear] = useState(getCurrentYear);
+  const currentYear = Number(yearFormat.format());
   const [year, setYear] = useState(currentYear);
   const [payments, setPayments] = useState(null);
   const [error, setError] = useState("");
@@ -61,13 +60,12 @@ export default function Payments({ client }) {
     setYear(selectedYear);
   }
 
-  async function handleToggle(payment) {
+  async function handleToggle(paymentId) {
     if (busy) return;
     setBusy(true);
     try {
-      await togglePayment(payment.id);
-      const updated = await getPayments(client.id, year);
-      setPayments(updated);
+      await togglePayment(paymentId);
+      setPayments(await getPayments(client.id, year));
     } catch (err) {
       setError(err.message + " Ανανέωσε την καρτέλα πριν από άλλη αλλαγή.");
     } finally {
@@ -75,13 +73,14 @@ export default function Payments({ client }) {
     }
   }
 
-  if (firstYear > currentYear)
+  if (firstYear > currentYear) {
     return (
       <section>
         <h2>Πληρωμές</h2>
         <p>Η παρακολούθηση χρεώσεων ξεκινά το {firstYear}.</p>
       </section>
     );
+  }
 
   const years = [];
   for (let y = firstYear; y <= currentYear; y++) years.push(y);
@@ -122,13 +121,13 @@ export default function Payments({ client }) {
                           <input
                             type="checkbox"
                             aria-label={"Πληρώθηκε ο μήνας " + name}
-                            checked={!!payment.paidAt}
-                            disabled={busy || !!error}
-                            onChange={() => handleToggle(payment)}
+                            checked={payment.paidAt !== null}
+                            disabled={busy || error !== ""}
+                            onChange={() => handleToggle(payment.id)}
                           />
                         </label>
                       </td>
-                      <td>{payment.paidAt ? paymentDate(payment.paidAt) : "—"}</td>
+                      <td>{paymentDate(payment.paidAt)}</td>
                     </>
                   ) : (
                     <td colSpan="3" className="missing">

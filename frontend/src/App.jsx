@@ -13,8 +13,7 @@ export default function App() {
   useEffect(() => {
     async function loadUser() {
       try {
-        const data = await getUser();
-        setUser(data);
+        setUser(await getUser());
       } catch (err) {
         setError(err.message);
       }
@@ -32,20 +31,15 @@ export default function App() {
     }
   }
 
-  if (user === undefined)
+  if (user === undefined && error)
     return (
       <main>
-        {error ? (
-          <>
-            <p role="alert">{error}</p>
-            <button onClick={() => window.location.reload()}>Νέα προσπάθεια</button>
-          </>
-        ) : (
-          "Έλεγχος σύνδεσης…"
-        )}
+        <p role="alert">{error}</p>
+        <button onClick={() => window.location.reload()}>Νέα προσπάθεια</button>
       </main>
     );
 
+  if (user === undefined) return <main>Έλεγχος σύνδεσης…</main>;
   if (!user) return <Login setUser={setUser} />;
 
   return (

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { getClient, toggleClient } from "../api";
 import Payments from "../components/Payments";
 import Notes from "../components/Notes";
@@ -7,7 +7,6 @@ import ClientForm from "./ClientForm";
 
 export default function ClientDetails() {
   const { id } = useParams();
-  const { state } = useLocation();
   const navigate = useNavigate();
   const [client, setClient] = useState(null);
   const [editing, setEditing] = useState(false);
@@ -17,8 +16,7 @@ export default function ClientDetails() {
   useEffect(() => {
     async function loadClient() {
       try {
-        const data = await getClient(id);
-        setClient(data);
+        setClient(await getClient(id));
       } catch (err) {
         setError(err.message);
       }
@@ -51,10 +49,9 @@ export default function ClientDetails() {
     return <ClientForm client={client} onCancel={() => setEditing(false)} onSaved={handleSaved} />;
 
   const back = client.isActive ? "/" : "/archive";
-  const query = state?.search ? "?q=" + encodeURIComponent(state.search) : "";
   return (
     <>
-      <Link to={back + query}>← {client.isActive ? "Πελάτες" : "Αρχείο πελατών"}</Link>
+      <Link to={back}>← {client.isActive ? "Πελάτες" : "Αρχείο πελατών"}</Link>
       <div className="heading profile">
         <h1>{client.fullName}</h1>
         <button className="text" onClick={() => setEditing(true)}>

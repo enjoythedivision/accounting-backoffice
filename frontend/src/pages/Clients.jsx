@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { getClients } from "../api";
 
 function normalize(text) {
-  return text
+  return (text || "")
     .toLowerCase()
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
@@ -14,8 +14,7 @@ function normalize(text) {
 export default function Clients({ archived = false }) {
   const [clients, setClients] = useState(null);
   const [error, setError] = useState("");
-  const [params, setParams] = useSearchParams();
-  const search = params.get("q") || "";
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     async function loadClients() {
@@ -31,22 +30,15 @@ export default function Clients({ archived = false }) {
     loadClients();
   }, [archived]);
 
-  function handleSearch(event) {
-    const value = event.target.value;
-    setParams(value ? { q: value } : {}, { replace: true });
-  }
-
   const query = normalize(search);
 
-  function matchesSearch(client) {
-    return (
-      normalize(client.fullName).includes(query) ||
-      normalize(client.phone || "").includes(query) ||
-      normalize(client.email || "").includes(query)
-    );
+  function matchesSearch(value) {
+    return normalize(value).includes(query);
   }
 
-  const results = clients?.filter(matchesSearch);
+  const results = clients?.filter((client) =>
+    [client.fullName, client.phone, client.email].some(matchesSearch),
+  );
 
   function emptyMessage() {
     if (search) return "Δεν βρέθηκε πελάτης με αυτά τα στοιχεία.";
@@ -70,7 +62,7 @@ export default function Clients({ archived = false }) {
           aria-label="Αναζήτηση πελάτη"
           placeholder="Όνομα, τηλέφωνο ή email"
           value={search}
-          onChange={handleSearch}
+          onChange={(e) => setSearch(e.target.value)}
         />
         {clients && (
           <span aria-live="polite">
@@ -91,12 +83,7 @@ export default function Clients({ archived = false }) {
             <span>Μηνιαία χρέωση</span>
           </div>
           {results.map((client) => (
-            <Link
-              key={client.id}
-              className="columns"
-              to={"/clients/" + client.id}
-              state={{ search }}
-            >
+            <Link key={client.id} className="columns" to={"/clients/" + client.id}>
               <strong>{client.fullName}</strong>
               <span>{client.phone || "—"}</span>
               <span>{client.email || "—"}</span>

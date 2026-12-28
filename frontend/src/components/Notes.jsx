@@ -10,8 +10,7 @@ export default function Notes({ clientId }) {
   useEffect(() => {
     async function loadNotes() {
       try {
-        const data = await getNotes(clientId);
-        setNotes(data);
+        setNotes(await getNotes(clientId));
       } catch (err) {
         setError(err.message);
       }
@@ -20,13 +19,15 @@ export default function Notes({ clientId }) {
     loadNotes();
   }, [clientId]);
 
+  const newNote = content.trim();
+
   async function handleAdd(e) {
     e.preventDefault();
-    if (busy || !content.trim()) return;
+    if (busy || !newNote) return;
     setBusy(true);
     setError("");
     try {
-      const note = await addNote(clientId, content.trim());
+      const note = await addNote(clientId, newNote);
       setNotes([note, ...notes]);
       setContent("");
     } catch (err) {
@@ -65,7 +66,7 @@ export default function Notes({ clientId }) {
             disabled={busy}
             onChange={(e) => setContent(e.target.value)}
           />
-          <button disabled={busy || !content.trim()}>Προσθήκη</button>
+          <button disabled={busy || !newNote}>Προσθήκη</button>
         </form>
       )}
       {notes?.length === 0 && <p className="empty">Δεν υπάρχουν σημειώσεις.</p>}
