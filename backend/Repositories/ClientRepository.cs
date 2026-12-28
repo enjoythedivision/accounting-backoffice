@@ -31,6 +31,32 @@ public class ClientRepository : IClientRepository
         return await _context.Clients.FindAsync(id);
     }
 
+    public Task<List<Note>> GetNotesAsync(Guid clientId)
+    {
+        return _context.Notes
+            .AsNoTracking()
+            .Where(note => note.ClientId == clientId)
+            .OrderByDescending(note => note.CreatedAt)
+            .ThenByDescending(note => note.Id)
+            .ToListAsync();
+    }
+
+    public void AddNote(Note note)
+    {
+        _context.Notes.Add(note);
+    }
+
+    public async Task<bool> DeleteNoteAsync(Guid clientId, int noteId)
+    {
+        var note = await _context.Notes.SingleOrDefaultAsync(
+            n => n.ClientId == clientId && n.Id == noteId);
+        if (note is null) return false;
+
+        _context.Notes.Remove(note);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
     public async Task SaveChangesAsync()
     {
         await _context.SaveChangesAsync();

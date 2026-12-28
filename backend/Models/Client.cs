@@ -9,5 +9,6 @@ public class Client
     public int MonthlyFee { get; set; }
     public DateOnly BillingStartDate { get; set; }
     public List<MonthlyPayment> MonthlyPayments { get; set; } = new List<MonthlyPayment>();
+    public List<Note> Notes { get; set; } = new();
     public bool IsActive { get; set; } = true;
 }

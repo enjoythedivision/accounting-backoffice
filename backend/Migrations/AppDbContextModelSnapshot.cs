@@ -102,6 +102,31 @@ namespace Accounting.BackOffice.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Accounting.BackOffice.Api.Models.Note", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly>("CreatedAt")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientId");
+
+                    b.ToTable("Notes");
+                });
+
             modelBuilder.Entity("Accounting.BackOffice.Api.Models.MonthlyPayment", b =>
                 {
                     b.HasOne("Accounting.BackOffice.Api.Models.Client", "Client")
@@ -113,9 +138,22 @@ namespace Accounting.BackOffice.Api.Migrations
                     b.Navigation("Client");
                 });
 
+            modelBuilder.Entity("Accounting.BackOffice.Api.Models.Note", b =>
+                {
+                    b.HasOne("Accounting.BackOffice.Api.Models.Client", "Client")
+                        .WithMany("Notes")
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Client");
+                });
+
             modelBuilder.Entity("Accounting.BackOffice.Api.Models.Client", b =>
                 {
                     b.Navigation("MonthlyPayments");
+
+                    b.Navigation("Notes");
                 });
 #pragma warning restore 612, 618
         }
