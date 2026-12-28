@@ -2,7 +2,6 @@ using Accounting.BackOffice.Api.DTOs;
 using Accounting.BackOffice.Api.Models;
 using Accounting.BackOffice.Api.Repositories;
 using Mapster;
-using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Accounting.BackOffice.Api.Services;
 
@@ -55,6 +54,8 @@ public class MonthlyPaymentService : IMonthlyPaymentService
 
     public async Task EnsureYearAsync(int year)
     {
+        if (year < firstBillingYear) return;
+
         var yearExists = await _paymentRepository.BillingYearExistsAsync(year);
         if (yearExists) return;
 
@@ -64,9 +65,20 @@ public class MonthlyPaymentService : IMonthlyPaymentService
 
         foreach (var client in clients)
         {
-            payments.AddRange(GenerateMonthlyPayments(client, year));
+            var existing = await _paymentRepository.GetMonthlyPaymentsAsync(client.Id, year);
+            var existingMonths = existing.Select(p => p.Month).ToHashSet();
+            var missing = GenerateMonthlyPayments(client, year)
+                .Where(p => !existingMonths.Contains(p.Month));
+            payments.AddRange(missing);
         }
 
         _paymentRepository.AddRange(payments);
+        _paymentRepository.AddBillingYear(new BillingYear
+        {
+            Year = year,
+            CreatedAt = DateTime.UtcNow
+        });
+
+        await _paymentRepository.SaveChangesAsync();
     }
 }
