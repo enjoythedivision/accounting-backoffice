@@ -1,0 +1,55 @@
+import { useState, useEffect } from "react";
+import { BrowserRouter, Routes, Route, NavLink, Link, Navigate } from "react-router-dom";
+import { getUser, logout } from "./api";
+import Login from "./pages/Login";
+import Clients from "./pages/Clients";
+import ClientDetails from "./pages/ClientDetails";
+import ClientForm from "./pages/ClientForm";
+
+export default function App() {
+  const [user, setUser] = useState();
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    getUser().then(setUser).catch(err => setError(err.message));
+  }, []);
+
+  async function handleLogout() {
+    try {
+      await logout();
+      window.location.replace("/");
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  if (user === undefined) return <main>
+    {error ? <><p role="alert">{error}</p><button onClick={() => window.location.reload()}>Νέα προσπάθεια</button></> : "Έλεγχος σύνδεσης…"}
+  </main>;
+
+  if (!user) return <Login setUser={setUser} />;
+
+  return (
+    <BrowserRouter>
+      <header><div className="bar">
+        <Link className="brand" to="/">Promousas</Link>
+        <nav>
+          <NavLink end to="/">Πελάτες</NavLink>
+          <NavLink to="/archive">Αρχείο</NavLink>
+        </nav>
+        <span className="username">{user.userName || user.email}</span>
+        <button className="text" onClick={handleLogout}>Αποσύνδεση</button>
+      </div></header>
+      <main>
+        {error && <p role="alert">{error}</p>}
+        <Routes>
+          <Route path="/" element={<Clients key="active" />} />
+          <Route path="/archive" element={<Clients key="archive" archived />} />
+          <Route path="/clients/new" element={<ClientForm />} />
+          <Route path="/clients/:id" element={<ClientDetails />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+    </BrowserRouter>
+  );
+}
