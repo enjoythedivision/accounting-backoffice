@@ -7,4 +7,5 @@ public class ClientListDto
     public string? Phone { get; set; }
     public string? Email { get; set; }
     public int MonthlyFee { get; set; }
+    public DateOnly BillingStartDate { get; set; }
 }

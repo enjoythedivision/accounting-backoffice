@@ -1,4 +1,5 @@
 using Accounting.BackOffice.Api.DTOs;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -44,6 +45,14 @@ namespace Accounting.BackOffice.Api.Controllers
         {
             var user = await _signInManager.UserManager.GetUserAsync(User);
             return user is null ? Unauthorized() : Ok(new { user.UserName, user.Email });
+        }
+
+        [AllowAnonymous]
+        [HttpGet("csrf-token")]
+        public IActionResult GetCSRFToken([FromServices] IAntiforgery antiforgery)
+        {
+            var tokens = antiforgery.GetAndStoreTokens(HttpContext);
+            return Ok(new { token = tokens.RequestToken });
         }
     }
 }
