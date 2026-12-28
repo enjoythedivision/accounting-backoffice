@@ -11,7 +11,16 @@ export default function App() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    getUser().then(setUser).catch(err => setError(err.message));
+    async function loadUser() {
+      try {
+        const data = await getUser();
+        setUser(data);
+      } catch (err) {
+        setError(err.message);
+      }
+    }
+
+    loadUser();
   }, []);
 
   async function handleLogout() {
@@ -23,23 +32,41 @@ export default function App() {
     }
   }
 
-  if (user === undefined) return <main>
-    {error ? <><p role="alert">{error}</p><button onClick={() => window.location.reload()}>Νέα προσπάθεια</button></> : "Έλεγχος σύνδεσης…"}
-  </main>;
+  if (user === undefined)
+    return (
+      <main>
+        {error ? (
+          <>
+            <p role="alert">{error}</p>
+            <button onClick={() => window.location.reload()}>Νέα προσπάθεια</button>
+          </>
+        ) : (
+          "Έλεγχος σύνδεσης…"
+        )}
+      </main>
+    );
 
   if (!user) return <Login setUser={setUser} />;
 
   return (
     <BrowserRouter>
-      <header><div className="bar">
-        <Link className="brand" to="/">Promousas</Link>
-        <nav>
-          <NavLink end to="/">Πελάτες</NavLink>
-          <NavLink to="/archive">Αρχείο</NavLink>
-        </nav>
-        <span className="username">{user.userName || user.email}</span>
-        <button className="text" onClick={handleLogout}>Αποσύνδεση</button>
-      </div></header>
+      <header>
+        <div className="bar">
+          <Link className="brand" to="/">
+            Promousas
+          </Link>
+          <nav>
+            <NavLink end to="/">
+              Πελάτες
+            </NavLink>
+            <NavLink to="/archive">Αρχείο</NavLink>
+          </nav>
+          <span className="username">{user.userName || user.email}</span>
+          <button className="text" onClick={handleLogout}>
+            Αποσύνδεση
+          </button>
+        </div>
+      </header>
       <main>
         {error && <p role="alert">{error}</p>}
         <Routes>

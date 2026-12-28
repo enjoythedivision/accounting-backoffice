@@ -9,7 +9,10 @@ async function request(path, method = "GET", data) {
   let response;
   try {
     response = await fetch("/api" + path, {
-      method, headers, body: JSON.stringify(data), cache: "no-store"
+      method,
+      headers,
+      body: JSON.stringify(data),
+      cache: "no-store",
     });
   } catch {
     throw new Error("Η σύνδεση διακόπηκε. Ανανέωσε τη σελίδα για να δεις την τρέχουσα κατάσταση.");
@@ -22,7 +25,8 @@ async function request(path, method = "GET", data) {
     throw new Error("Η σύνδεση έληξε.");
   }
   if (response.status === 404) throw new Error("Η εγγραφή δεν βρέθηκε.");
-  if (response.status === 400) throw new Error("Έλεγξε τα στοιχεία ή ανανέωσε τη σελίδα και δοκίμασε ξανά.");
+  if (response.status === 400)
+    throw new Error("Έλεγξε τα στοιχεία ή ανανέωσε τη σελίδα και δοκίμασε ξανά.");
   if (!response.ok) throw new Error("Το αίτημα απέτυχε. Έλεγξε τη σύνδεση με τον διακομιστή.");
   if (response.headers.get("content-type")?.includes("application/json")) return response.json();
   if (method === "GET") throw new Error("Το API δεν είναι διαθέσιμο.");
