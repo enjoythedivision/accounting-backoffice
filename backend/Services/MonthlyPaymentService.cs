@@ -33,6 +33,15 @@ public class MonthlyPaymentService : IMonthlyPaymentService
         return true;
     }
 
+    public void InitializeBilling(Client client, DateOnly registrationDate)
+    {
+        client.BillingStartDate = registrationDate.Year < firstBillingYear
+            ? new DateOnly(firstBillingYear, 1, 1)
+            : new DateOnly(registrationDate.Year, registrationDate.Month, 1);
+
+        client.MonthlyPayments = GenerateMonthlyPayments(client, registrationDate.Year);
+    }
+
     private List<MonthlyPayment> GenerateMonthlyPayments(Client client, int year)
     {
         List<MonthlyPayment> payments = new();

@@ -3,16 +3,18 @@ using Mapster;
 using Accounting.BackOffice.Api.DTOs;
 using Accounting.BackOffice.Api.Repositories;
 using Accounting.BackOffice.Api.Models;
-using System.Security.Cryptography.X509Certificates;
 
 namespace Accounting.BackOffice.Api.Services;
 
 public class ClientService : IClientService
 {
     private readonly IClientRepository _clientRepository;
-    public ClientService(IClientRepository clientRepository)
+    private readonly IMonthlyPaymentService _paymentService;
+
+    public ClientService(IClientRepository clientRepository, IMonthlyPaymentService paymentService)
     {
         _clientRepository = clientRepository;
+        _paymentService = paymentService;
     }
     public async Task<List<ClientListDto>> GetAllAsync(bool isActive)
     {
@@ -29,6 +31,10 @@ public class ClientService : IClientService
     public async Task<ClientListDto> CreateAsync(CreateClientDto clientDto)
     {
         var client = clientDto.Adapt<Client>();
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Athens");
+        var now = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
+        _paymentService.InitializeBilling(client, DateOnly.FromDateTime(now));
+
         await _clientRepository.CreateAsync(client);
         return client.Adapt<ClientListDto>();
     }

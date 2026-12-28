@@ -13,5 +13,4 @@ public class CreateClientDto
 
     [Range(1,999)]
     public int MonthlyFee { get; set; }
-    public DateOnly BillingStartDate { get; set; }
 }
