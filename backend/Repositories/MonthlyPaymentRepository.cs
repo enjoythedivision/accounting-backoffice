@@ -58,6 +58,15 @@ public class MonthlyPaymentRepository : IMonthlyPaymentRepository
         return await _context.BillingYears.AnyAsync(y => y.Year == year);
     }
 
+    public async Task<HashSet<(Guid ClientId, int Month)>> GetExistingMonthsAsync(int year)
+    {
+        var months = await _context.MonthlyPayments
+            .Where(p => p.Year == year)
+            .Select(p => new { p.ClientId, p.Month })
+            .ToListAsync();
+        return months.Select(p => (p.ClientId, p.Month)).ToHashSet();
+    }
+
     public void AddBillingYear(BillingYear billingYear)
     {
         _context.BillingYears.Add(billingYear);

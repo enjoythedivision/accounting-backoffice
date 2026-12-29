@@ -7,4 +7,5 @@ public class MonthlyPaymentDto
     public int Month { get; set; }
     public int Amount { get; set; }
     public DateTime? PaidAt { get; set; }
+    public byte[] RowVersion { get; set; } = null!;
 }

@@ -120,6 +120,9 @@ builder.Services.AddRateLimiter(options =>
     };
 });
 
+builder.Services.AddSingleton<BillingYearWorker>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<BillingYearWorker>());
+
 var app = builder.Build();
 
 if (args.Length == 1 && args[0] == "provision-user")
@@ -127,15 +130,6 @@ if (args.Length == 1 && args[0] == "provision-user")
     Environment.ExitCode = await UserProvisioningCommand.RunAsync(app.Services);
     await app.DisposeAsync();
     return;
-}
-
-var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Athens");
-var currentYear = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone).Year;
-
-using (var scope = app.Services.CreateScope())
-{
-    var paymentService = scope.ServiceProvider.GetRequiredService<IMonthlyPaymentService>();
-    await paymentService.EnsureYearAsync(currentYear);
 }
 
 app.Use(async (context, next) =>
@@ -150,6 +144,19 @@ app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+// An authenticated request can arrive before the first background check finishes.
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path;
+    if (context.User.Identity?.IsAuthenticated == true &&
+        (path.StartsWithSegments("/api/MonthlyPayment") || path.StartsWithSegments("/api/Clients")))
+    {
+        var billing = context.RequestServices.GetRequiredService<BillingYearWorker>();
+        await billing.EnsureCurrentYearAsync(context.RequestAborted);
+    }
+    await next();
+});
 
 app.MapControllers();
 

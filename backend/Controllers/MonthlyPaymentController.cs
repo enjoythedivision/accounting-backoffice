@@ -1,4 +1,5 @@
 using Accounting.BackOffice.Api.Services;
+using Accounting.BackOffice.Api.DTOs;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -39,8 +40,9 @@ namespace Accounting.BackOffice.Api.Controllers
         }
 
         [HttpPatch("{paymentId:guid}")]
-        public async Task<IActionResult> TogglePaymentAsync(
+        public async Task<IActionResult> UpdatePaymentAsync(
             Guid paymentId,
+            UpdatePaymentDto update,
             CancellationToken cancellationToken)
         {
             var user = await _userManager.GetUserAsync(User);
@@ -49,12 +51,15 @@ namespace Accounting.BackOffice.Api.Controllers
             var actorEmail = user.Email ?? user.UserName;
             if (string.IsNullOrWhiteSpace(actorEmail)) return Unauthorized();
 
-            var isToggled = await _paymentService.TogglePaymentAsync(
+            var result = await _paymentService.UpdatePaymentAsync(
                 paymentId,
+                update,
                 user.Id,
                 actorEmail,
                 cancellationToken);
-            return isToggled ? NoContent() : NotFound();
+            if (result == PaymentUpdateResult.NotFound) return NotFound();
+            if (result == PaymentUpdateResult.Conflict) return Conflict();
+            return NoContent();
         }
     }
 }

@@ -29,6 +29,11 @@ async function request(path, method = "GET", data) {
     throw new Error("Η σύνδεση έληξε.");
   }
   if (response.status === 404) throw new Error("Η εγγραφή δεν βρέθηκε.");
+  if (response.status === 409) {
+    const error = new Error("Η πληρωμή άλλαξε ήδη. Η δική σου αλλαγή δεν αποθηκεύτηκε.");
+    error.status = 409;
+    throw error;
+  }
   if (response.status === 400)
     throw new Error("Έλεγξε τα στοιχεία ή ανανέωσε τη σελίδα και δοκίμασε ξανά.");
   if (!response.ok) throw new Error("Το αίτημα απέτυχε. Έλεγξε τη σύνδεση με τον διακομιστή.");
@@ -51,5 +56,6 @@ export const addNote = (id, content) => request(`/clients/${id}/notes`, "POST", 
 export const deleteNote = (id, noteId) => request(`/clients/${id}/notes/${noteId}`, "DELETE");
 
 export const getPayments = (id, year) => request(`/MonthlyPayment?clientId=${id}&year=${year}`);
-export const togglePayment = (id) => request("/MonthlyPayment/" + id, "PATCH");
+export const updatePayment = (id, isPaid, rowVersion) =>
+  request("/MonthlyPayment/" + id, "PATCH", { isPaid, rowVersion });
 export const getPaymentHistory = (id) => request(`/MonthlyPayment/${id}/history`);

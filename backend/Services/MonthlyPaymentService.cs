@@ -2,6 +2,7 @@ using Accounting.BackOffice.Api.DTOs;
 using Accounting.BackOffice.Api.Models;
 using Accounting.BackOffice.Api.Repositories;
 using Mapster;
+using Microsoft.EntityFrameworkCore;
 
 namespace Accounting.BackOffice.Api.Services;
 
@@ -40,17 +41,22 @@ public class MonthlyPaymentService : IMonthlyPaymentService
             AsUtc(entry.ChangedAtUtc))).ToList();
     }
 
-    public async Task<bool> TogglePaymentAsync(
+    public async Task<PaymentUpdateResult> UpdatePaymentAsync(
         Guid paymentId,
+        UpdatePaymentDto update,
         string actorId,
         string actorEmail,
         CancellationToken cancellationToken = default)
     {
         var payment = await _paymentRepository.GetByIdAsync(paymentId, cancellationToken);
-        if (payment is null) return false;
+        if (payment is null) return PaymentUpdateResult.NotFound;
+        if (!payment.RowVersion.SequenceEqual(update.RowVersion))
+            return PaymentUpdateResult.Conflict;
+        if (payment.PaidAt.HasValue == update.IsPaid)
+            return PaymentUpdateResult.Saved;
         var previousPaidAt = payment.PaidAt;
         var changedAt = DateTime.UtcNow;
-        payment.PaidAt = payment.PaidAt is null ? changedAt : null;
+        payment.PaidAt = update.IsPaid ? changedAt : null;
         _paymentRepository.AddAudit(new MonthlyPaymentAudit
         {
             PaymentId = payment.Id,
@@ -64,8 +70,15 @@ public class MonthlyPaymentService : IMonthlyPaymentService
             ActorEmail = actorEmail,
             ChangedAtUtc = changedAt
         });
-        await _paymentRepository.SaveChangesAsync(cancellationToken);
-        return true;
+        try
+        {
+            await _paymentRepository.SaveChangesAsync(cancellationToken);
+            return PaymentUpdateResult.Saved;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return PaymentUpdateResult.Conflict;
+        }
     }
 
     private static DateTimeOffset? AsUtc(DateTime? value)
@@ -110,28 +123,30 @@ public class MonthlyPaymentService : IMonthlyPaymentService
     {
         if (year < firstBillingYear) return;
 
+        // A year marker may exist even if a month is missing.
         var yearExists = await _paymentRepository.BillingYearExistsAsync(year);
-        if (yearExists) return;
-
         var clients = await _clientRepository.GetAllAsync(true);
-
+        var existing = await _paymentRepository.GetExistingMonthsAsync(year);
         List<MonthlyPayment> payments = new();
 
         foreach (var client in clients)
         {
-            var existing = await _paymentRepository.GetMonthlyPaymentsAsync(client.Id, year);
-            var existingMonths = existing.Select(p => p.Month).ToHashSet();
             var missing = GenerateMonthlyPayments(client, year)
-                .Where(p => !existingMonths.Contains(p.Month));
+                .Where(p => !existing.Contains((client.Id, p.Month)));
             payments.AddRange(missing);
         }
 
+        if (yearExists && payments.Count == 0) return;
+
         _paymentRepository.AddRange(payments);
-        _paymentRepository.AddBillingYear(new BillingYear
+        if (!yearExists)
         {
-            Year = year,
-            CreatedAt = DateTime.UtcNow
-        });
+            _paymentRepository.AddBillingYear(new BillingYear
+            {
+                Year = year,
+                CreatedAt = DateTime.UtcNow
+            });
+        }
 
         await _paymentRepository.SaveChangesAsync();
     }

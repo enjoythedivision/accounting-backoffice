@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { getPaymentHistory, getPayments, togglePayment } from "../api";
+import { getPaymentHistory, getPayments, updatePayment } from "../api";
 
 const months = [
   "Ιανουάριος",
@@ -37,6 +37,7 @@ export default function Payments({ client }) {
   const [year, setYear] = useState(currentYear);
   const [payments, setPayments] = useState(null);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [historyId, setHistoryId] = useState(null);
   const [history, setHistory] = useState(null);
@@ -65,25 +66,25 @@ export default function Payments({ client }) {
   function changeYear(selectedYear) {
     if (selectedYear === year) return;
     setError("");
+    setNotice("");
+    setHistoryId(null);
     setPayments(null);
     setYear(selectedYear);
   }
 
-  async function handleToggle(paymentId) {
+  async function handlePayment(payment, isPaid) {
     if (busy) return;
     setBusy(true);
+    setNotice("");
     try {
-      await togglePayment(paymentId);
-      setPayments(await getPayments(client.id, year));
-      if (historyId === paymentId) {
-        setHistory(null);
-        try {
-          setHistory(await getPaymentHistory(paymentId));
-          setHistoryError("");
-        } catch (err) {
-          setHistoryError(err.message);
-        }
+      try {
+        await updatePayment(payment.id, isPaid, payment.rowVersion);
+      } catch (err) {
+        if (err.status !== 409) throw err;
+        setNotice(err.message);
       }
+      setPayments(await getPayments(client.id, year));
+      if (historyId === payment.id) await handleHistory(payment.id);
     } catch (err) {
       setError(err.message + " Ανανέωσε την καρτέλα πριν από άλλη αλλαγή.");
     } finally {
@@ -122,12 +123,13 @@ export default function Payments({ client }) {
       <h2>Πληρωμές</h2>
       <div className="years">
         {years.map((y) => (
-          <button key={y} disabled={busy} aria-pressed={year === y} onClick={() => changeYear(y)}>
+          <button key={y} disabled={busy || historyBusy} aria-pressed={year === y} onClick={() => changeYear(y)}>
             {y}
           </button>
         ))}
       </div>
       {error && <p role="alert">{error}</p>}
+      {notice && <p role="status">{notice}</p>}
       {!payments && !error && <p>Φόρτωση πληρωμών…</p>}
       {payments && (
         <table aria-label={"Πληρωμές " + year} aria-busy={busy}>
@@ -154,8 +156,8 @@ export default function Payments({ client }) {
                             type="checkbox"
                             aria-label={"Πληρώθηκε ο μήνας " + name}
                             checked={payment.paidAt !== null}
-                            disabled={busy || error !== ""}
-                            onChange={() => handleToggle(payment.id)}
+                            disabled={busy || historyBusy || error !== ""}
+                            onChange={(e) => handlePayment(payment, e.target.checked)}
                           />
                         </label>
                       </td>
@@ -164,7 +166,7 @@ export default function Payments({ client }) {
                         <button
                           className="text audit-button"
                           aria-label={`Ιστορικό ${name} ${year}`}
-                          disabled={historyBusy}
+                          disabled={historyBusy || busy}
                           onClick={() => handleHistory(payment.id)}
                         >
                           Ιστορικό

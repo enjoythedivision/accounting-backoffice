@@ -12,5 +12,6 @@ public interface IMonthlyPaymentRepository
     public void AddAudit(MonthlyPaymentAudit audit);
     public void AddRange(List<MonthlyPayment> payments);
     public Task<bool> BillingYearExistsAsync(int year);
+    public Task<HashSet<(Guid ClientId, int Month)>> GetExistingMonthsAsync(int year);
     public void AddBillingYear(BillingYear billingYear);
 }

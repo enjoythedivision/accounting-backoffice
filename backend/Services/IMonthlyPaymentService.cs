@@ -3,12 +3,15 @@ using Accounting.BackOffice.Api.Models;
 
 namespace Accounting.BackOffice.Api.Services;
 
+public enum PaymentUpdateResult { Saved, NotFound, Conflict }
+
 public interface IMonthlyPaymentService
 {
     public Task<List<MonthlyPaymentDto>> GetMonthlyPaymentsAsync(Guid clientId, int year);
     public Task<List<MonthlyPaymentAuditDto>> GetAuditAsync(Guid paymentId, CancellationToken cancellationToken = default);
-    public Task<bool> TogglePaymentAsync(
+    public Task<PaymentUpdateResult> UpdatePaymentAsync(
         Guid paymentId,
+        UpdatePaymentDto update,
         string actorId,
         string actorEmail,
         CancellationToken cancellationToken = default);

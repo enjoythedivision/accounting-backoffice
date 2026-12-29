@@ -25,9 +25,15 @@ GET {{baseUrl}}/api/auth/me
 ### Read payment history; the default ID safely returns an empty list
 GET {{baseUrl}}/api/MonthlyPayment/{{paymentId}}/history
 
-### Toggle a payment; the default ID safely returns 404
+### Use the rowVersion from a fresh GET for a disposable local payment
 PATCH {{baseUrl}}/api/MonthlyPayment/{{paymentId}}
+Content-Type: application/json
 X-CSRF-TOKEN: {{csrfToken}}
+
+{
+  "isPaid": true,
+  "rowVersion": "AAAAAAAAAAA="
+}
 
 ### Sign out
 POST {{baseUrl}}/api/auth/logout
