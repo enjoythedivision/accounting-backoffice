@@ -183,7 +183,7 @@ a.columns:last-child { border: none; }
   align-items: start;
   margin: 30px 0 18px;
   section { min-width: 0; }
-  form { gap: 10px; button { justify-self: end; } }
+  form { gap: 10px; button { justify-self: start; } }
 }
 .years {
   gap: 12px;
