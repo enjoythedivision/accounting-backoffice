@@ -9,7 +9,7 @@ namespace Accounting.BackOffice.Api.Services;
 public class MonthlyPaymentService : IMonthlyPaymentService
 {
     private readonly IMonthlyPaymentRepository _paymentRepository;
-    readonly int firstBillingYear = 2027;
+    readonly int firstBillingYear = 2026;
     private readonly IClientRepository _clientRepository;
 
     public MonthlyPaymentService(

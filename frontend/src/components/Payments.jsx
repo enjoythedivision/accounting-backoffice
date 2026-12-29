@@ -106,14 +106,7 @@ export default function Payments({ client }) {
     }
   }
 
-  if (firstYear > currentYear) {
-    return (
-      <section>
-        <h2>Πληρωμές</h2>
-        <p>Η παρακολούθηση χρεώσεων ξεκινά το {firstYear}.</p>
-      </section>
-    );
-  }
+  if (firstYear > currentYear) return null;
 
   const years = [];
   for (let y = firstYear; y <= currentYear; y++) years.push(y);
