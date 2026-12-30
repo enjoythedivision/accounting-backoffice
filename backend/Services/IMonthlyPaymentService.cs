@@ -8,13 +8,13 @@ public enum PaymentUpdateResult { Saved, NotFound, Conflict }
 public interface IMonthlyPaymentService
 {
     public Task<List<MonthlyPaymentDto>> GetMonthlyPaymentsAsync(Guid clientId, int year);
-    public Task<List<MonthlyPaymentAuditDto>> GetAuditAsync(Guid paymentId, CancellationToken cancellationToken = default);
+    public Task<List<MonthlyPaymentAuditDto>> GetAuditAsync(Guid paymentId);
     public Task<PaymentUpdateResult> UpdatePaymentAsync(
         Guid paymentId,
         UpdatePaymentDto update,
         string actorId,
-        string actorEmail,
-        CancellationToken cancellationToken = default);
+        string actorEmail);
+    public Task EnsureCurrentYearAsync();
     public Task EnsureYearAsync(int year);
     public void InitializeBilling(Client client, DateOnly registrationDate);
 }

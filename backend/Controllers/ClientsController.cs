@@ -11,14 +11,17 @@ namespace Accounting.BackOffice.Api.Controllers
     public class ClientsController : ControllerBase
     {
         private readonly IClientService _clientService;
-        public ClientsController(IClientService clientService)
+        private readonly IMonthlyPaymentService _paymentService;
+        public ClientsController(IClientService clientService, IMonthlyPaymentService paymentService)
         {
             _clientService = clientService;
+            _paymentService = paymentService;
         }
 
         [HttpGet]
         public async Task<IActionResult> GetAllClients(bool isActive = true)
         {
+            await _paymentService.EnsureCurrentYearAsync();
             var clients = await _clientService.GetAllAsync(isActive);
             return Ok(clients);
         }

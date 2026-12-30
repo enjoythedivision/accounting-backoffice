@@ -25,11 +25,9 @@ public class MonthlyPaymentService : IMonthlyPaymentService
         return payments.Adapt<List<MonthlyPaymentDto>>();
     }
 
-    public async Task<List<MonthlyPaymentAuditDto>> GetAuditAsync(
-        Guid paymentId,
-        CancellationToken cancellationToken = default)
+    public async Task<List<MonthlyPaymentAuditDto>> GetAuditAsync(Guid paymentId)
     {
-        var audit = await _paymentRepository.GetAuditAsync(paymentId, cancellationToken);
+        var audit = await _paymentRepository.GetAuditAsync(paymentId);
         return audit.Select(entry => new MonthlyPaymentAuditDto(
             entry.Id,
             entry.Year,
@@ -45,10 +43,9 @@ public class MonthlyPaymentService : IMonthlyPaymentService
         Guid paymentId,
         UpdatePaymentDto update,
         string actorId,
-        string actorEmail,
-        CancellationToken cancellationToken = default)
+        string actorEmail)
     {
-        var payment = await _paymentRepository.GetByIdAsync(paymentId, cancellationToken);
+        var payment = await _paymentRepository.GetByIdAsync(paymentId);
         if (payment is null) return PaymentUpdateResult.NotFound;
         if (!payment.RowVersion.SequenceEqual(update.RowVersion))
             return PaymentUpdateResult.Conflict;
@@ -72,7 +69,7 @@ public class MonthlyPaymentService : IMonthlyPaymentService
         });
         try
         {
-            await _paymentRepository.SaveChangesAsync(cancellationToken);
+            await _paymentRepository.SaveChangesAsync();
             return PaymentUpdateResult.Saved;
         }
         catch (DbUpdateConcurrencyException)
@@ -119,11 +116,21 @@ public class MonthlyPaymentService : IMonthlyPaymentService
         return payments;
     }
 
+    public Task EnsureCurrentYearAsync()
+    {
+        var athens = TimeZoneInfo.FindSystemTimeZoneById("Europe/Athens");
+        var year = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, athens).Year;
+        return EnsureYearAsync(year);
+    }
+
     public async Task EnsureYearAsync(int year)
     {
         if (year < firstBillingYear) return;
+        await _paymentRepository.RunBillingAsync(year, () => CreateMissingPaymentsAsync(year));
+    }
 
-        // A year marker may exist even if a month is missing.
+    private async Task CreateMissingPaymentsAsync(int year)
+    {
         var yearExists = await _paymentRepository.BillingYearExistsAsync(year);
         var clients = await _clientRepository.GetAllAsync(true);
         var existing = await _paymentRepository.GetExistingMonthsAsync(year);

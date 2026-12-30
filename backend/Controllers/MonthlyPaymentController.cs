@@ -26,24 +26,22 @@ namespace Accounting.BackOffice.Api.Controllers
         [HttpGet]
         public async Task<IActionResult> GetMonthlyPaymentsAsync(Guid clientId, int year)
         {
+            await _paymentService.EnsureCurrentYearAsync();
             var payments = await _paymentService.GetMonthlyPaymentsAsync(clientId, year);
             return Ok(payments);
         }
 
         [HttpGet("{paymentId:guid}/history")]
-        public async Task<IActionResult> GetPaymentHistoryAsync(
-            Guid paymentId,
-            CancellationToken cancellationToken)
+        public async Task<IActionResult> GetPaymentHistoryAsync(Guid paymentId)
         {
-            var history = await _paymentService.GetAuditAsync(paymentId, cancellationToken);
+            var history = await _paymentService.GetAuditAsync(paymentId);
             return Ok(history);
         }
 
         [HttpPatch("{paymentId:guid}")]
         public async Task<IActionResult> UpdatePaymentAsync(
             Guid paymentId,
-            UpdatePaymentDto update,
-            CancellationToken cancellationToken)
+            UpdatePaymentDto update)
         {
             var user = await _userManager.GetUserAsync(User);
             if (user is null) return Unauthorized();
@@ -55,8 +53,7 @@ namespace Accounting.BackOffice.Api.Controllers
                 paymentId,
                 update,
                 user.Id,
-                actorEmail,
-                cancellationToken);
+                actorEmail);
             if (result == PaymentUpdateResult.NotFound) return NotFound();
             if (result == PaymentUpdateResult.Conflict) return Conflict();
             return NoContent();
