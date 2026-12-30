@@ -170,4 +170,14 @@ public class MonthlyPaymentService : IMonthlyPaymentService
 
         await _paymentRepository.SaveChangesAsync();
     }
+
+    private DateOnly GetLastOverdueMonth(DateOnly date)
+    {
+        if (date.Day >= 25)
+        {
+            return date.AddMonths(-1);
+        }
+
+        return date.AddMonths(-2);
+    }
 }

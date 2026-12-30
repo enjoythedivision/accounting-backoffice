@@ -33,7 +33,7 @@ public class MonthlyPaymentRepository : IMonthlyPaymentRepository
     {
         return await _context.MonthlyPayments.Where(p => p.ClientId == clientId && p.Year == year)
             .AsNoTracking()
-            .OrderBy(p=>p.Month)
+            .OrderBy(p => p.Month)
             .ToListAsync();
     }
 
@@ -74,5 +74,17 @@ public class MonthlyPaymentRepository : IMonthlyPaymentRepository
     public void AddBillingYear(BillingYear billingYear)
     {
         _context.BillingYears.Add(billingYear);
+    }
+
+    public async Task<List<MonthlyPayment>> FindOverduePaymentsAsync(DateOnly date)
+    {
+        var overduePayments = await _context.MonthlyPayments
+            .Where(p =>
+                (p.Year < date.Year ||
+                    (p.Year == date.Year && p.Month <= date.Month))
+                && p.PaidAt == null
+                && p.Client.IsActive)
+            .ToListAsync();
+        return overduePayments;
     }
 }
