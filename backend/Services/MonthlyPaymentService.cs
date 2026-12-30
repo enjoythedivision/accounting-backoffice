@@ -3,6 +3,7 @@ using Accounting.BackOffice.Api.Models;
 using Accounting.BackOffice.Api.Repositories;
 using Mapster;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 
 namespace Accounting.BackOffice.Api.Services;
 
@@ -126,7 +127,19 @@ public class MonthlyPaymentService : IMonthlyPaymentService
     public async Task EnsureYearAsync(int year)
     {
         if (year < firstBillingYear) return;
-        await _paymentRepository.RunBillingAsync(year, () => CreateMissingPaymentsAsync(year));
+        for (int attempt = 0; attempt < 3; attempt++)
+        {
+            try
+            {
+                await CreateMissingPaymentsAsync(year);
+                return;
+            }
+            catch (DbUpdateException ex) when (
+                attempt < 2 && ex.InnerException is SqlException { Number: 2601 or 2627 })
+            {
+                _paymentRepository.ClearChanges();
+            }
+        }
     }
 
     private async Task CreateMissingPaymentsAsync(int year)

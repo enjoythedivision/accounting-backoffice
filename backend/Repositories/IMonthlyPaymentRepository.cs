@@ -9,7 +9,7 @@ public interface IMonthlyPaymentRepository
     public Task<MonthlyPayment?> GetByIdAsync(Guid paymentId);
     public Task<List<MonthlyPaymentAudit>> GetAuditAsync(Guid paymentId);
     public Task SaveChangesAsync();
-    public Task RunBillingAsync(int year, Func<Task> createMissingPayments);
+    public void ClearChanges();
     public void AddAudit(MonthlyPaymentAudit audit);
     public void AddRange(List<MonthlyPayment> payments);
     public Task<bool> BillingYearExistsAsync(int year);

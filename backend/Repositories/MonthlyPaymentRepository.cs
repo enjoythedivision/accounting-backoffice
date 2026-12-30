@@ -2,8 +2,6 @@ using System;
 using Accounting.BackOffice.Api.Data;
 using Accounting.BackOffice.Api.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
-using System.Data;
 
 namespace Accounting.BackOffice.Api.Repositories;
 
@@ -54,26 +52,9 @@ public class MonthlyPaymentRepository : IMonthlyPaymentRepository
         await _context.SaveChangesAsync();
     }
 
-    public async Task RunBillingAsync(int year, Func<Task> createMissingPayments)
+    public void ClearChanges()
     {
-        var strategy = _context.Database.CreateExecutionStrategy();
-        await strategy.ExecuteAsync(async () =>
-        {
-            _context.ChangeTracker.Clear();
-            await using var transaction = await _context.Database.BeginTransactionAsync();
-            await using var command = _context.Database.GetDbConnection().CreateCommand();
-            command.Transaction = transaction.GetDbTransaction();
-            command.CommandText = "DECLARE @result int; EXEC @result = sp_getapplock @Resource = @resource, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 30000; SELECT @result;";
-            var parameter = command.CreateParameter();
-            parameter.ParameterName = "@resource";
-            parameter.DbType = DbType.String;
-            parameter.Value = $"billing-year-{year}";
-            command.Parameters.Add(parameter);
-            if (Convert.ToInt32(await command.ExecuteScalarAsync()) < 0)
-                throw new InvalidOperationException("Could not acquire the annual billing lock.");
-            await createMissingPayments();
-            await transaction.CommitAsync();
-        });
+        _context.ChangeTracker.Clear();
     }
 
     public async Task<bool> BillingYearExistsAsync(int year)
