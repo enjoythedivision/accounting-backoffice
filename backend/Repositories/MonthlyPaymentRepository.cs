@@ -78,13 +78,12 @@ public class MonthlyPaymentRepository : IMonthlyPaymentRepository
 
     public async Task<List<MonthlyPayment>> FindOverduePaymentsAsync(DateOnly date)
     {
-        var overduePayments = await _context.MonthlyPayments
+        return await _context.MonthlyPayments
             .Where(p =>
                 (p.Year < date.Year ||
                     (p.Year == date.Year && p.Month <= date.Month))
                 && p.PaidAt == null
                 && p.Client.IsActive)
             .ToListAsync();
-        return overduePayments;
     }
 }

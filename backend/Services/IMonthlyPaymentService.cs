@@ -17,4 +17,5 @@ public interface IMonthlyPaymentService
     public Task EnsureCurrentYearAsync();
     public Task EnsureYearAsync(int year);
     public void InitializeBilling(Client client, DateOnly registrationDate);
+    Task<List<MonthlyPaymentDto>> GetOverduePaymentsAsync();
 }
