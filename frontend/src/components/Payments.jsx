@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { getPaymentHistory, getPayments, updatePayment } from "../api";
+import PaymentHistory from "./PaymentHistory";
 
 const months = [
   "Ιανουάριος",
@@ -24,11 +25,6 @@ function paymentDate(value) {
 
   const utc = value.endsWith("Z") ? value : value + "Z";
   return new Date(utc).toLocaleDateString("el-GR", { timeZone });
-}
-
-function historyDate(value) {
-  const utc = /(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? value : value + "Z";
-  return new Date(utc).toLocaleString("el-GR", { timeZone });
 }
 
 export default function Payments({ client }) {
@@ -77,18 +73,22 @@ export default function Payments({ client }) {
     setBusy(true);
     setNotice("");
     try {
-      try {
-        await updatePayment(payment.id, isPaid, payment.rowVersion);
-      } catch (err) {
-        if (err.status !== 409) throw err;
-        setNotice(err.message);
-      }
+      await savePayment(payment, isPaid);
       setPayments(await getPayments(client.id, year));
       if (historyId === payment.id) await handleHistory(payment.id);
     } catch (err) {
       setError(err.message + " Ανανέωσε την καρτέλα πριν από άλλη αλλαγή.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function savePayment(payment, isPaid) {
+    try {
+      await updatePayment(payment.id, isPaid, payment.rowVersion);
+    } catch (err) {
+      if (err.status !== 409) throw err;
+      setNotice(err.message);
     }
   }
 
@@ -178,28 +178,13 @@ export default function Payments({ client }) {
         </table>
       )}
       {historyId && (
-        <section className="audit-history" aria-live="polite">
-          <div className="audit-heading">
-            <h2>Ιστορικό αλλαγών πληρωμής</h2>
-            <button className="text" onClick={() => setHistoryId(null)}>Κλείσιμο</button>
-          </div>
-          {historyBusy && <p>Φόρτωση ιστορικού…</p>}
-          {historyError && <p role="alert">{historyError}</p>}
-          {history && history.length === 0 && <p>Δεν υπάρχουν καταγεγραμμένες αλλαγές.</p>}
-          {history && history.length > 0 && (
-            <ul>
-              {history.map((entry) => (
-                <li key={entry.id}>
-                  <span>
-                    {months[entry.month - 1]} {entry.year}: {entry.previousPaidAt ? "Ακύρωση πληρωμής" : "Καταχώριση πληρωμής"} — {entry.amount} €
-                  </span>
-                  <span>{entry.actorEmail}</span>
-                  <time>{historyDate(entry.changedAtUtc)}</time>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <PaymentHistory
+          history={history}
+          error={historyError}
+          busy={historyBusy}
+          onClose={() => setHistoryId(null)}
+          months={months}
+        />
       )}
     </section>
   );
