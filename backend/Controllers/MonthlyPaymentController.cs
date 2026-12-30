@@ -59,11 +59,5 @@ namespace Accounting.BackOffice.Api.Controllers
             return NoContent();
         }
 
-        [HttpGet("overdue")]
-        public async Task<IActionResult> GetOverdueMonthsAsync()
-        {
-            var payments = await _paymentService.GetOverduePaymentsAsync();
-            return Ok(payments);
-        }
     }
 }
