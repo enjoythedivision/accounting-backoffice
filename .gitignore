@@ -8,6 +8,16 @@ node_modules/
 dist/
 *.local
 
+# Frontend logs and generated files
+/frontend/**/logs
+/frontend/**/*.log
+/frontend/**/dist-ssr
+/frontend/**/*.suo
+/frontend/**/*.ntvs*
+/frontend/**/*.njsproj
+/frontend/**/*.sln
+/frontend/**/*.sw?
+
 # .NET build outputs
 [Bb]in/
 [Oo]bj/
