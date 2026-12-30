@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 using Accounting.BackOffice.Api.Security;
 using Microsoft.Data.SqlClient;
 using System.Globalization;
+using Accounting.BackOffice.Api.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -95,6 +96,7 @@ builder.Services.AddAuthorization(options =>
         .RequireAuthenticatedUser()
         .Build();
 });
+builder.Services.AddSignalR();
 
 static RateLimitPartition<string> LimitByIp(HttpContext context, int limit)
 {
@@ -143,6 +145,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<PaymentsHub>("/paymentsHub");
 
 app.MapFallbackToFile("index.html").AllowAnonymous();
 
