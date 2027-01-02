@@ -116,21 +116,41 @@ public class MonthlyPaymentService : IMonthlyPaymentService
         return payments;
     }
 
-    public Task EnsureCurrentYearAsync()
+    public async Task EnsureCurrentYearAsync()
     {
         var athens = TimeZoneInfo.FindSystemTimeZoneById("Europe/Athens");
         var year = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, athens).Year;
-        return EnsureYearAsync(year);
-    }
-
-    public async Task EnsureYearAsync(int year)
-    {
         if (year < firstBillingYear) return;
+
         for (int attempt = 0; attempt < 3; attempt++)
         {
             try
             {
-                await CreateMissingPaymentsAsync(year);
+                var yearExists = await _paymentRepository.BillingYearExistsAsync(year);
+                var clients = await _clientRepository.GetAllAsync(true);
+                var existing = await _paymentRepository.GetExistingMonthsAsync(year);
+                List<MonthlyPayment> payments = new();
+
+                foreach (var client in clients)
+                {
+                    var missing = GenerateMonthlyPayments(client, year)
+                        .Where(p => !existing.Contains((client.Id, p.Month)));
+                    payments.AddRange(missing);
+                }
+
+                if (yearExists && payments.Count == 0) return;
+
+                _paymentRepository.AddRange(payments);
+                if (!yearExists)
+                {
+                    _paymentRepository.AddBillingYear(new BillingYear
+                    {
+                        Year = year,
+                        CreatedAt = DateTime.UtcNow
+                    });
+                }
+
+                await _paymentRepository.SaveChangesAsync();
                 return;
             }
             catch (DbUpdateException ex) when (
@@ -139,35 +159,6 @@ public class MonthlyPaymentService : IMonthlyPaymentService
                 _paymentRepository.ClearChanges();
             }
         }
-    }
-
-    private async Task CreateMissingPaymentsAsync(int year)
-    {
-        var yearExists = await _paymentRepository.BillingYearExistsAsync(year);
-        var clients = await _clientRepository.GetAllAsync(true);
-        var existing = await _paymentRepository.GetExistingMonthsAsync(year);
-        List<MonthlyPayment> payments = new();
-
-        foreach (var client in clients)
-        {
-            var missing = GenerateMonthlyPayments(client, year)
-                .Where(p => !existing.Contains((client.Id, p.Month)));
-            payments.AddRange(missing);
-        }
-
-        if (yearExists && payments.Count == 0) return;
-
-        _paymentRepository.AddRange(payments);
-        if (!yearExists)
-        {
-            _paymentRepository.AddBillingYear(new BillingYear
-            {
-                Year = year,
-                CreatedAt = DateTime.UtcNow
-            });
-        }
-
-        await _paymentRepository.SaveChangesAsync();
     }
 
 }
