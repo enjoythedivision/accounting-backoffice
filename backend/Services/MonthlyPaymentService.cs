@@ -32,7 +32,6 @@ public class MonthlyPaymentService : IMonthlyPaymentService
         return audit.Select(entry => new MonthlyPaymentAuditDto(
             entry.Id,
             AsUtc(entry.PreviousPaidAt),
-            AsUtc(entry.NewPaidAt),
             entry.ActorEmail,
             AsUtc(entry.ChangedAtUtc))).ToList();
     }

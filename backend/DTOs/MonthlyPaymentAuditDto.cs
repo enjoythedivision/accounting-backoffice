@@ -4,6 +4,5 @@ namespace Accounting.BackOffice.Api.DTOs;
 public sealed record MonthlyPaymentAuditDto(
     long Id,
     DateTimeOffset? PreviousPaidAt,
-    DateTimeOffset? NewPaidAt,
     string ActorEmail,
     DateTimeOffset ChangedAtUtc);
