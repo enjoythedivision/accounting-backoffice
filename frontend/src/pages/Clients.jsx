@@ -32,12 +32,8 @@ export default function Clients({ archived = false }) {
 
   const query = normalize(search);
 
-  function matchesSearch(value) {
-    return normalize(value).includes(query);
-  }
-
   const results = clients?.filter((client) =>
-    [client.fullName, client.phone, client.email].some(matchesSearch),
+    normalize(client.fullName).includes(query),
   );
 
   function emptyMessage() {
@@ -61,16 +57,10 @@ export default function Clients({ archived = false }) {
           <input
             type="search"
             aria-label="Αναζήτηση πελάτη"
-            placeholder="Όνομα, τηλέφωνο ή email"
+            placeholder="Όνομα πελάτη"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          {clients && (
-            <span aria-live="polite">
-              {search ? results.length + " από " : ""}
-              {clients.length} {clients.length === 1 ? "πελάτης" : "πελάτες"}
-            </span>
-          )}
         </div>
         {error && <p role="alert">{error}</p>}
         {!clients && !error && <p>Φόρτωση πελατών…</p>}

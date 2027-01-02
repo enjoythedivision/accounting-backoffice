@@ -80,7 +80,7 @@ export default function Payments({ client }) {
         setNotice(err.message);
       }
       setPayments(await getPayments(client.id, year));
-      if (historyId === payment.id) await handleHistory(payment.id);
+      if (historyId === payment.id) setHistoryId(null);
     } catch (err) {
       setError(err.message + " Ανανέωσε την καρτέλα πριν από άλλη αλλαγή.");
     } finally {
