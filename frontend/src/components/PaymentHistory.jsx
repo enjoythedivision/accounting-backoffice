@@ -1,6 +1,5 @@
 function historyDate(value) {
-  const utc = /(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? value : value + "Z";
-  return new Date(utc).toLocaleString("el-GR", { timeZone: "Europe/Athens" });
+  return new Date(value).toLocaleString("el-GR", { timeZone: "Europe/Athens" });
 }
 
 export default function PaymentHistory({ payment, history, error, busy, onClose, months }) {
@@ -18,9 +17,7 @@ export default function PaymentHistory({ payment, history, error, busy, onClose,
         <ul>
           {history.map((entry) => (
             <li key={entry.id}>
-              <span>
-                {entry.isPaid ? "Καταχώριση πληρωμής" : "Ακύρωση πληρωμής"}
-              </span>
+              <span>{entry.isPaid ? "Καταχώριση πληρωμής" : "Ακύρωση πληρωμής"}</span>
               <span>{entry.actorEmail}</span>
               <time>{historyDate(entry.changedAtUtc)}</time>
             </li>
