@@ -18,10 +18,9 @@ public class MonthlyPaymentRepository : IMonthlyPaymentRepository
         return await _context.MonthlyPayments.FindAsync(paymentId);
     }
 
-    public async Task<List<MonthlyPaymentAudit>> GetAuditAsync(
-        Guid paymentId)
+    public Task<List<MonthlyPaymentAudit>> GetAuditAsync(Guid paymentId)
     {
-        return await _context.MonthlyPaymentAudits
+        return _context.MonthlyPaymentAudits
             .AsNoTracking()
             .Where(a => a.PaymentId == paymentId)
             .OrderByDescending(a => a.ChangedAtUtc)
@@ -29,9 +28,9 @@ public class MonthlyPaymentRepository : IMonthlyPaymentRepository
             .ToListAsync();
     }
 
-    public async Task<List<MonthlyPayment>> GetMonthlyPaymentsAsync(Guid clientId, int year)
+    public Task<List<MonthlyPayment>> GetMonthlyPaymentsAsync(Guid clientId, int year)
     {
-        return await _context.MonthlyPayments.Where(p => p.ClientId == clientId && p.Year == year)
+        return _context.MonthlyPayments.Where(p => p.ClientId == clientId && p.Year == year)
             .AsNoTracking()
             .OrderBy(p => p.Month)
             .ToListAsync();
@@ -47,9 +46,9 @@ public class MonthlyPaymentRepository : IMonthlyPaymentRepository
         _context.MonthlyPaymentAudits.Add(audit);
     }
 
-    public async Task SaveChangesAsync()
+    public Task SaveChangesAsync()
     {
-        await _context.SaveChangesAsync();
+        return _context.SaveChangesAsync();
     }
 
     public void ClearChanges()
@@ -57,9 +56,9 @@ public class MonthlyPaymentRepository : IMonthlyPaymentRepository
         _context.ChangeTracker.Clear();
     }
 
-    public async Task<bool> BillingYearExistsAsync(int year)
+    public Task<bool> BillingYearExistsAsync(int year)
     {
-        return await _context.BillingYears.AnyAsync(y => y.Year == year);
+        return _context.BillingYears.AnyAsync(y => y.Year == year);
     }
 
     public async Task<HashSet<(Guid ClientId, int Month)>> GetExistingMonthsAsync(int year)

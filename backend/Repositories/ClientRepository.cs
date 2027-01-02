@@ -57,9 +57,9 @@ public class ClientRepository : IClientRepository
         return true;
     }
 
-    public async Task SaveChangesAsync()
+    public Task SaveChangesAsync()
     {
-        await _context.SaveChangesAsync();
+        return _context.SaveChangesAsync();
     }
 
 }
