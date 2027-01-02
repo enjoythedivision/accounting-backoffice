@@ -110,6 +110,7 @@ export default function Payments({ client }) {
 
   const years = [];
   for (let y = firstYear; y <= currentYear; y++) years.push(y);
+  const selectedPayment = payments?.find((payment) => payment.id === historyId);
 
   return (
     <section>
@@ -177,8 +178,9 @@ export default function Payments({ client }) {
           </tbody>
         </table>
       )}
-      {historyId && (
+      {selectedPayment && (
         <PaymentHistory
+          payment={selectedPayment}
           history={history}
           error={historyError}
           busy={historyBusy}

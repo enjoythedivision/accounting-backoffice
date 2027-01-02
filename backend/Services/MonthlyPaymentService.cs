@@ -29,14 +29,8 @@ public class MonthlyPaymentService : IMonthlyPaymentService
     public async Task<List<MonthlyPaymentAuditDto>> GetAuditAsync(Guid paymentId)
     {
         var audit = await _paymentRepository.GetAuditAsync(paymentId);
-        if (audit.Count == 0) return new List<MonthlyPaymentAuditDto>();
-        var payment = await _paymentRepository.GetByIdAsync(paymentId)
-            ?? throw new InvalidOperationException("The payment for this history was not found.");
         return audit.Select(entry => new MonthlyPaymentAuditDto(
             entry.Id,
-            payment.Year,
-            payment.Month,
-            payment.Amount,
             AsUtc(entry.PreviousPaidAt),
             AsUtc(entry.NewPaidAt),
             entry.ActorEmail,
