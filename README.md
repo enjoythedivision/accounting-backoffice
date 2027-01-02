@@ -31,19 +31,7 @@ Apply the reviewed script through an authorized, protected SQL administration pa
 
 ### User accounts
 
-There is no public registration endpoint. All three accounts have the same application permissions. After applying the required Identity and audit migrations and deploying this version, an authorized operator can open an interactive shell in the running Container App and run:
-
-```text
-az containerapp exec --name promousas-accounting --resource-group rg-promousas-accounting --command /bin/sh
-```
-
-Then, in the interactive shell:
-
-```text
-dotnet /app/Accounting.BackOffice.Api.dll provision-user
-```
-
-Enter the account email and a password of at least 14 characters (including at least four distinct characters) twice at the hidden terminal prompts. Do not put passwords in command arguments, environment variables, chat, or logs. Run once for each account. Users sign in with their email and password; no authenticator app is required.
+There is no public registration endpoint. Existing accounts sign in with email and password. New account provisioning is not currently implemented.
 
 ### Customer data and backups
 

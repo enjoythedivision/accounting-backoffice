@@ -1,11 +1,10 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Accounting.BackOffice.Api.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 namespace Accounting.BackOffice.Api.Data;
 
-public class AppDbContext : IdentityDbContext<IdentityUser>, IDataProtectionKeyContext
+public class AppDbContext : IdentityDbContext<IdentityUser>
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
@@ -16,7 +15,6 @@ public class AppDbContext : IdentityDbContext<IdentityUser>, IDataProtectionKeyC
     public DbSet<MonthlyPayment> MonthlyPayments { get; set; }
     public DbSet<MonthlyPaymentAudit> MonthlyPaymentAudits { get; set; }
     public DbSet<BillingYear> BillingYears { get; set; }
-    public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
