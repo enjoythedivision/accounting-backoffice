@@ -73,22 +73,18 @@ export default function Payments({ client }) {
     setBusy(true);
     setNotice("");
     try {
-      await savePayment(payment, isPaid);
+      try {
+        await updatePayment(payment.id, isPaid, payment.rowVersion);
+      } catch (err) {
+        if (err.status !== 409) throw err;
+        setNotice(err.message);
+      }
       setPayments(await getPayments(client.id, year));
       if (historyId === payment.id) await handleHistory(payment.id);
     } catch (err) {
       setError(err.message + " Ανανέωσε την καρτέλα πριν από άλλη αλλαγή.");
     } finally {
       setBusy(false);
-    }
-  }
-
-  async function savePayment(payment, isPaid) {
-    try {
-      await updatePayment(payment.id, isPaid, payment.rowVersion);
-    } catch (err) {
-      if (err.status !== 409) throw err;
-      setNotice(err.message);
     }
   }
 
