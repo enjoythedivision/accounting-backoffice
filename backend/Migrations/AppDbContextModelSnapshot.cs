@@ -126,17 +126,8 @@ namespace Accounting.BackOffice.Api.Migrations
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<int>("Amount")
-                        .HasColumnType("int");
-
                     b.Property<DateTime>("ChangedAtUtc")
                         .HasColumnType("datetime2");
-
-                    b.Property<Guid>("ClientId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("Month")
-                        .HasColumnType("int");
 
                     b.Property<DateTime?>("NewPaidAt")
                         .HasColumnType("datetime2");
@@ -146,9 +137,6 @@ namespace Accounting.BackOffice.Api.Migrations
 
                     b.Property<DateTime?>("PreviousPaidAt")
                         .HasColumnType("datetime2");
-
-                    b.Property<int>("Year")
-                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
