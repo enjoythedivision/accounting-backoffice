@@ -19,7 +19,7 @@ export default function PaymentHistory({ payment, history, error, busy, onClose,
           {history.map((entry) => (
             <li key={entry.id}>
               <span>
-                {entry.previousPaidAt ? "Ακύρωση πληρωμής" : "Καταχώριση πληρωμής"}
+                {entry.isPaid ? "Καταχώριση πληρωμής" : "Ακύρωση πληρωμής"}
               </span>
               <span>{entry.actorEmail}</span>
               <time>{historyDate(entry.changedAtUtc)}</time>

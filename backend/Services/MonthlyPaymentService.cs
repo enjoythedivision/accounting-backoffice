@@ -31,7 +31,7 @@ public class MonthlyPaymentService : IMonthlyPaymentService
         var audit = await _paymentRepository.GetAuditAsync(paymentId);
         return audit.Select(entry => new MonthlyPaymentAuditDto(
             entry.Id,
-            AsUtc(entry.PreviousPaidAt),
+            entry.NewPaidAt.HasValue,
             entry.ActorEmail,
             AsUtc(entry.ChangedAtUtc))).ToList();
     }
@@ -69,11 +69,6 @@ public class MonthlyPaymentService : IMonthlyPaymentService
         {
             return PaymentUpdateResult.Conflict;
         }
-    }
-
-    private static DateTimeOffset? AsUtc(DateTime? value)
-    {
-        return value.HasValue ? AsUtc(value.Value) : null;
     }
 
     private static DateTimeOffset AsUtc(DateTime value)
