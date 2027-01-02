@@ -171,15 +171,4 @@ public class MonthlyPaymentService : IMonthlyPaymentService
         await _paymentRepository.SaveChangesAsync();
     }
 
-    public async Task<List<MonthlyPaymentDto>> GetOverduePaymentsAsync()
-    {
-        var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Athens");
-        var now = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
-        var today = DateOnly.FromDateTime(now);
-
-        var lastMonth = today.AddMonths(today.Day >= 25 ? -1 : -2);
-        var payments = await _paymentRepository.FindOverduePaymentsAsync(lastMonth);
-
-        return payments.Adapt<List<MonthlyPaymentDto>>();
-    }
 }

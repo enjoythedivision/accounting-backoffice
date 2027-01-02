@@ -15,5 +15,4 @@ public interface IMonthlyPaymentRepository
     public Task<bool> BillingYearExistsAsync(int year);
     public Task<HashSet<(Guid ClientId, int Month)>> GetExistingMonthsAsync(int year);
     public void AddBillingYear(BillingYear billingYear);
-    public Task<List<MonthlyPayment>> FindOverduePaymentsAsync(DateOnly date);
 }
